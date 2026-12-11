@@ -73,7 +73,7 @@ const BROAD_CONFIG_FILES = new Set([
 // report can distinguish "known no-op" from "unrecognized file" — both
 // invalidate nothing, but the latter deserves a warning.
 const TOOLING_RE =
-  /^(\.github\/|scripts\/|tests\/|serverless-resources\/|backup\/|docs\/)|^(serverless(\.[a-z]+)?\.yml|jest\.config\.js|jest\.setup\.js|\.eslintrc\.json|\.gitignore|README\.md|next-env\.d\.ts)$/;
+  /^(\.github\/|scripts\/|tests\/|serverless-resources\/|backup\/|docs\/)|^(serverless(\.[a-z]+)?\.yml|jest\.config\.js|jest\.setup\.js|\.eslintrc\.json|\.gitignore|\.env\.example|README\.md|next-env\.d\.ts)$/;
 
 const SOURCE_EXT_RE = /\.(tsx?|jsx?|mjs|cjs|css)$/;
 

@@ -341,6 +341,7 @@ describe("unknown and tooling files", () => {
       "serverless.prod.yml",
       "serverless-resources/cloudfront.yml",
       "jest.config.js",
+      ".env.example",
       "README.md",
     ]) {
       const entry = classifyChange(file, "M", ctx);
