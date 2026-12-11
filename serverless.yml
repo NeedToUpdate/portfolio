@@ -92,7 +92,12 @@ functions:
       S3_CACHE_BUCKET_NAME: ${self:custom.config.s3BucketName}
     package:
       artifact: .next/standalone.zip
-    url: true
+    # IAM auth: the URL answers only requests signed by a caller the
+    # resource policy below allows, which is this stage's CloudFront
+    # distribution. A direct request to the URL gets a 403 from Lambda
+    # before the app runs.
+    url:
+      authorizer: aws_iam
 
 resources:
   - ${file(serverless-resources/s3.yml)}
