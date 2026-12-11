@@ -205,6 +205,25 @@ Resources:
             - Fn::Base64: "${self:custom.config.basicAuthUsername, ''}:${self:custom.config.basicAuthPassword, ''}"
             - ""
 
+  # Assets served straight from S3 never pass through the app, so they
+  # miss the headers next.config.js sets. HSTS matches the app's value:
+  # a browser keeps the last policy it saw, and a weaker one here would
+  # replace the page's.
+  StaticAssetsResponseHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: ${self:service}-${self:provider.stage}-static-assets
+        Comment: nosniff and HSTS for assets served from S3
+        SecurityHeadersConfig:
+          ContentTypeOptions:
+            Override: true
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 63072000
+            IncludeSubdomains: true
+            Preload: true
+            Override: true
+
   # Keeps the dev stage out of search indexes, whether or not its auth
   # pair is set.
   DevResponseHeadersPolicy:
@@ -368,11 +387,13 @@ Resources:
             TargetOriginId: S3Origin
             ViewerProtocolPolicy: redirect-to-https
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed CachingOptimized
+            ResponseHeadersPolicyId: !Ref StaticAssetsResponseHeadersPolicy
             Compress: true
           - PathPattern: "/images/*"
             TargetOriginId: S3Origin
             ViewerProtocolPolicy: redirect-to-https
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed CachingOptimized
+            ResponseHeadersPolicyId: !Ref StaticAssetsResponseHeadersPolicy
             Compress: true
         ViewerCertificate:
           AcmCertificateArn: ${self:custom.config.certificateArn}
