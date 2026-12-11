@@ -25,8 +25,9 @@ function functionCode(name: string): string {
   const block = yml.match(
     new RegExp(`\\n  ${name}:\\n    Type: AWS::CloudFront::Function\\n[\\s\\S]*?FunctionCode: !Sub\\n        - \\|\\n([\\s\\S]*?)\\n        - `),
   );
-  if (!block) throw new Error(`${name} not found in cloudfront.yml`);
-  return block[1];
+  const code = block?.[1];
+  if (!code) throw new Error(`${name} not found in cloudfront.yml`);
+  return code;
 }
 
 function build(name: string, vars: Record<string, string>): Handler {
