@@ -11,6 +11,7 @@ certificateArn: ${env:DEV_CERTIFICATE_ARN, ''}
 
 # S3 bucket names are global; change this if the name is taken.
 s3BucketName: portfolio-site-assets-dev
+logsBucketName: portfolio-site-logs-dev
 
 # Basic auth gate, checked at the CloudFront edge (ViewerRequestFunction
 # in serverless-resources/cloudfront.yml). Both values must be set or the
