@@ -67,6 +67,8 @@ jobs:
           DEV_BASIC_AUTH_USERNAME: ${{ inputs.stage == 'dev' && secrets.DEV_BASIC_AUTH_USERNAME || '' }}
           DEV_BASIC_AUTH_PASSWORD: ${{ inputs.stage == 'dev' && secrets.DEV_BASIC_AUTH_PASSWORD || '' }}
           PROD_CERTIFICATE_ARN: ${{ inputs.stage == 'prod' && secrets.PROD_CERTIFICATE_ARN || '' }}
+          # Where the traffic alarms send their text messages.
+          ALERT_PHONE_NUMBER: ${{ secrets.ALERT_PHONE_NUMBER }}
 
       - name: Invalidate CloudFront
         run: node scripts/invalidate-cloudfront.mjs ${{ inputs.stage }}

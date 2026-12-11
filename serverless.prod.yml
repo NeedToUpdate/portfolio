@@ -10,3 +10,11 @@ certificateArn: ${env:PROD_CERTIFICATE_ARN, ''}
 
 # S3 bucket names are global; change this if the name is taken.
 s3BucketName: portfolio-site-assets-prod
+
+# Alarm thresholds, each a total per five minutes
+# (serverless-resources/alarms.yml). Set several times above the busiest
+# five minutes prod sees; raise them if real traffic grows into them.
+alarms:
+  lambdaInvocations: 1500
+  lambdaThrottles: 50
+  cloudfrontRequests: 3000
