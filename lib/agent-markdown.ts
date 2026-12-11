@@ -57,6 +57,15 @@ function link(href: string): string {
   return href.startsWith("/") ? abs(href) : href;
 }
 
+/** Strips indentation and separates blocks with one blank line. */
+function flush(inner: string): string {
+  return inner
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 export const markdownForms: Record<MdxComponentName, MarkdownForm> = {
   // An image with its caption, then any text that belongs to it.
   MediaRow: (props, inner) => {
@@ -113,6 +122,13 @@ export const markdownForms: Record<MdxComponentName, MarkdownForm> = {
     if (!href || props("mode") === "offline") return `> ${title} is no longer online.${tail}${shots}`;
     return `> Try it: [${title}](${link(href)}).${tail}${shots}`;
   },
+  // An interview reads as a headed section: each question a subheading,
+  // each answer a paragraph led by the speaker's name. Lines are trimmed
+  // because MDX indentation would read as a code block in markdown.
+  Interview: (props, inner) =>
+    [`## ${props("title") ?? "Interview"}`, props("intro") ?? "", flush(inner)].filter(Boolean).join("\n\n"),
+  Question: (props, inner) => `### ${props("text") ?? ""}\n\n${flush(inner)}`,
+  Answer: (props, inner) => `**${props("who") ?? "Answer"}:** ${flush(inner)}`,
   RequestPathExplorer: "interactive",
   StarfieldDemo: "interactive",
   MinWidthDemo: "interactive",

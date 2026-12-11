@@ -15,6 +15,7 @@ import VideoFigure from "./VideoFigure";
 import MediaRow from "./MediaRow";
 import ProjectLink from "./ProjectLink";
 import NowWithAI from "./NowWithAI";
+import Interview, { Answer, Question } from "./Interview";
 import TextLink from "@/components/ui/TextLink";
 
 function MdxLink({ href = "", children }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
@@ -48,6 +49,9 @@ export const mdxComponents = {
   MediaRow,
   ProjectLink,
   NowWithAI,
+  Interview,
+  Question,
+  Answer,
 } satisfies MDXComponents;
 
 /** Every component an MDX article can use by name. */

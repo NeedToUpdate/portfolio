@@ -1,0 +1,222 @@
+---
+title: "How to build the next generation of engineers"
+seoTitle: "Mentoring junior engineers when AI writes the code"
+deck: "AI can now write and explain much of what juniors used to spend their first months learning. That changes what a mentor needs to teach. Introduce the work through the problem it solves, and juniors start asking better questions. Give them room to explore, and spend enough time with them to see how they actually work. Writing prompts trains the same skill as explaining an idea to another person. The goal is an engineer who can take an idea from a conversation with a stakeholder to a product they can ship and run."
+description: "AI now writes the code juniors used to learn first. Mentor them on framing problems, communicating intent, and taking ideas from stakeholder to product."
+date: "2026-12-09"
+tags: ["leadership", "ai", "engineering"]
+related:
+  [
+    "/insights/high-performing-teams",
+    "/insights/human-review",
+    "/insights/ai-tools-reward-preparation",
+  ]
+---
+
+I remember a few years ago, I was mentoring a first year co-op, and I spent a significant portion of his internship teaching him how to pass a higher-order function with dynamic parameters into an executor.
+
+I'd spend weeks explaining function syntax, when to use generators, when to use generics, correcting mistakes, and going over the base concept. And even after all that, I still had to go back and fix a lot of his mistakes.
+
+But that was just how we taught junior developers. You started with the fundamentals, learned how to program, and eventually worked your way up to solving bigger problems.
+
+Now, with AI, that entire approach starts to fall apart.
+
+Today, if I ask a junior to implement something using higher-order functions, they'll ask Claude, and Claude will write it. If they don't understand something, Claude can explain it too.
+
+Over time, I realized there were a lot of things I simply didn't need to teach anymore.
+
+That doesn't mean mentorship goes away. Juniors still make mistakes, and I still need to review and correct their work. What has changed is what I need to teach.
+
+That's why I started a separate Innovation Lab within my company to try a different approach. Instead of walking through the mechanics of programming step by step, I wanted to see what happens when we take advantage of the fact that Claude already handles much of that work.
+
+What I care about now is how they think about problems in the first place. I don't want to train someone who just takes a ticket, writes some code, and moves on to the next ticket.
+
+I want to develop engineers who understand what needs to be built, why it matters, and how to approach it.
+
+And I started realizing that the way we introduce a problem has an enormous influence on how someone learns to solve it.
+
+## How framing changes the questions we ask
+
+_The same task produces very different questions depending on how much of the problem you share._
+
+Before becoming an engineer, I used to be a teacher. And one thing I learned was that if you want students to ask good, thought-provoking questions, you need to give them a thought-provoking lesson.
+
+So how do you make an internship thought-provoking, especially when you're working at an insurance company or a financial institution? You don't need to find more interesting work, you just need to open up the conversation around the work you're already doing.
+
+Rather than just giving someone a task and telling them to implement it, you explain the bigger problem you're trying to solve. Depending on how you introduce that problem, you can get completely different questions from the same person.
+
+Let's say you ask a junior to build an address validator. They're probably going to ask what fields need validating, what rules to follow, or what library they should use.
+
+But what if you explain that we're losing money because deliveries are failing? Some addresses are technically valid, but our delivery provider doesn't recognize them.
+
+Now they're asking different questions. What does the delivery provider consider a valid address? Where are we getting our address data? Why aren't we catching these problems earlier?
+
+And we can take that even further.
+
+Instead of talking about address validation, what if we explain that customers aren't receiving their packages, we're spending money sending things multiple times, and we want to improve our delivery success rate?
+
+Now we're opening up the entire problem. Maybe the issue is how we collect addresses. Maybe it's how we handle failed deliveries. Maybe it's something with the delivery provider itself.
+
+We could even expand that conversation into reducing operational costs while improving the customer experience.
+
+Even after that discussion, the junior might still need to build an address validator. But at least now they're asking some really good questions about why we're building it in the first place.
+
+And maybe they come up with an idea we hadn't considered.
+
+This is where AI opens up the floor to innovation.
+
+Previously, you might spend three days building that validator. Now, with Claude, you could potentially build a basic validator, try an integration with a third-party address verification service, and prototype a few other approaches in that same amount of time.
+
+Instead of spending all that time implementing one solution, you can experiment with several.
+
+And maybe one of those approaches turns out to be better than the validator we originally asked for.
+
+Because at the end of the day, we're not really trying to build just an address validator for no reason. We're trying to solve the underlying problem that's causing deliveries to fail.
+
+## Rethinking the entire mentorship model
+
+_Juniors need room to explore and a mentor who spends real time with them._
+
+But this approach doesn't work if you're treating a junior the same way you'd treat an intermediate or senior engineer.
+
+You can't just assign them tickets, see them during standups, and wait for them to send you a Slack message when they're blocked. That's how we typically work with other developers, but mentorship needs to be more involved than that.
+
+First, you need to give them an environment where they have room to explore.
+
+A developer who's constantly fixing bugs, closing tickets, and moving from one sprint to the next isn't going to have much time or energy left to be curious. If you want someone to experiment with different approaches, you need to leave capacity for that. They need time to explore ideas, go back and forth, make mistakes, and iterate.
+
+And just as importantly, you need to spend time with them.
+
+I think a mentor should dedicate at least ten percent of their time to each junior. Not just answering questions when they come up, but actually sitting down and working together.
+
+Spend two hours on a call. Do some pair programming. Work at the same keyboard. Talk about what they're building. Find out what interests them and have some fun along the way.
+
+<Note>
+  **How do you manage many juniors if each one takes ten percent of your
+  time?** This will not work if you hire too fast. You start small, with one or
+  two juniors. Over time they become intermediate, and the previous pair
+  partially mentors the next two hires. That way you only need about five
+  percent of your time for each new junior. This gives you natural growth that
+  could last years.
+</Note>
+
+Especially with younger developers, there's often a lot of energy and curiosity they can bring to the team, provided you give them the right environment.
+
+And spending that time together is important because you'll start noticing things you wouldn't catch during a standup.
+
+Someone might explain a problem to you and everything sounds perfectly reasonable, but then you sit down together, watch how they approach it, and realize what they're actually implementing is completely different from what you thought you'd discussed.
+
+Those are the moments where mentorship really happens.
+
+Over time, you start to understand how the other person communicates. They become familiar with your technical jargon, your shorthand, and the way you explain things. You learn how they interpret instructions and where misunderstandings tend to happen.
+
+Eventually you get to a point where you can communicate an idea without having to explain every little detail. Getting to that point takes time, because there's often a difference between what you think you've communicated and what someone else has understood.
+
+## Prompt engineering and theory of mind
+
+_Writing a clear prompt and explaining an idea to a person draw on the same skill._
+
+In psychology, there's a concept called theory of mind. It's essentially our ability to understand that other people have their own thoughts and perspectives, which might be different from our own.
+
+And this is a core part of mentorship. You want the junior to understand what you actually mean, not just the words you're saying.
+
+Something might make perfect sense to you, but that doesn't necessarily mean the junior has understood it the same way.
+
+That's why spending time together is so important. Over time, you start to understand how they think, and they start to understand how you think.
+
+But this also works the other way around. The junior needs to learn how to communicate their own ideas with that same awareness.
+
+And that's where prompt engineering fits.
+
+In a way, theory of mind and prompt engineering are two sides of the same coin. When you're communicating with someone, you need to put yourself in their shoes and explain something in a way they'll understand, rather than in a way that makes sense to you.
+
+When you're writing a prompt for Claude, you're essentially doing the same thing. You might know exactly what you mean, but you need to consider how Claude is going to interpret what you're saying.
+
+Good prompt engineering is being able to structure your thoughts and communicate them clearly and efficiently enough to get the result you want without having to go back and forth correcting misunderstandings.
+
+Every time the junior writes a prompt for Claude, they're practicing that same skill. They're learning to think about how what they're saying will be interpreted.
+
+And over time, that makes them better at communicating with you, with their teammates, and eventually with stakeholders.
+
+<Note>
+  As with all tasks, starting small and increasing difficulty is the path a
+  junior should take. Every company has a laundry list of items everyone wants
+  to do, but never gets around to doing. Implementing a better CI/CD,
+  stabilizing a pipeline, creating automations. Over time, doing small tasks
+  also teaches them the inner workings of the company, and they should begin to
+  pick up institutional knowledge, if given the chance for curiosity.
+</Note>
+
+## The next generation of engineers
+
+_With AI handling more of the implementation, progression depends on understanding the problem and owning it with the stakeholder._
+
+An engineer who can talk to stakeholders, gather requirements, and figure out what's actually needed is far more valuable than someone who can simply take a ticket and implement it.
+
+And that's the next level of what we're trying to teach. We want someone who can understand the problem, architect a solution, and iterate on it with the stakeholder. With AI, we can do all of this much faster than before.
+
+At that point, they're not just a full-stack developer. They're a creator, someone who can take an idea from an initial conversation all the way to a product they can ship and run.
+
+I think we're looking at an entirely different type of career progression in the age of AI. Rather than measuring someone's progression primarily by their technical knowledge and the complexity of the code they can write, we're looking at a much broader skill set.
+
+To me, an intermediate or senior engineer today is someone who can do all of this independently and teach someone else to do the same.
+
+And that's how we develop the next generation of AI-native creators and innovators.
+
+<Interview
+  title="In their own words"
+  intro="I asked developers who finished their co-op placements with me the same six questions."
+>
+  <Question text="When you first joined, how did you approach unfamiliar problems?">
+    <Answer who="Developer A">
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+    </Answer>
+    <Answer who="Developer B">
+      Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+    </Answer>
+  </Question>
+  <Question text="Can you describe a project where your understanding of the problem evolved as you worked on it?">
+    <Answer who="Developer A">
+      Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.
+
+      Totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+    </Answer>
+    <Answer who="Developer B">
+      Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.
+    </Answer>
+  </Question>
+  <Question text="How has your approach to using AI tools changed throughout your co-op?">
+    <Answer who="Developer A">
+      Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam.
+    </Answer>
+    <Answer who="Developer B">
+      Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur. At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti.
+    </Answer>
+  </Question>
+  <Question text="What kinds of problems do you feel comfortable tackling now that you wouldn't have known how to approach before?">
+    <Answer who="Developer A">
+      Et harum quidem rerum facilis est et expedita distinctio. Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus.
+    </Answer>
+    <Answer who="Developer B">
+      Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae.
+
+      Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus maiores alias consequatur aut perferendis doloribus asperiores repellat. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+    </Answer>
+  </Question>
+  <Question text="Can you recall a discussion with a mentor or teammate that changed the way you think about solving problems?">
+    <Answer who="Developer A">
+      Sed ut perspiciatis unde omnis iste natus error sit voluptatem. Nisi ut aliquid ex ea commodi consequatur.
+    </Answer>
+    <Answer who="Developer B">
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.
+    </Answer>
+  </Question>
+  <Question text="What parts of your co-op contributed most to your growth? What would you have done differently?">
+    <Answer who="Developer A">
+      Omnis voluptas assumenda est, omnis dolor repellendus. Quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat, sunt in culpa qui officia deserunt.
+    </Answer>
+    <Answer who="Developer B">
+      Excepteur sint occaecat cupidatat non proident. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.
+    </Answer>
+  </Question>
+</Interview>
