@@ -90,20 +90,36 @@ functions:
       RUST_LOG: info
       SITE_URL: https://${self:custom.config.domainName}
       S3_CACHE_BUCKET_NAME: ${self:custom.config.s3BucketName}
-      BASIC_AUTH_USERNAME: ${self:custom.config.basicAuthUsername, ''}
-      BASIC_AUTH_PASSWORD: ${self:custom.config.basicAuthPassword, ''}
     package:
       artifact: .next/standalone.zip
-    url: true
+    # IAM auth: the URL answers only requests signed by a caller the
+    # resource policy below allows, which is this stage's CloudFront
+    # distribution. A direct request to the URL gets a 403 from Lambda
+    # before the app runs.
+    url:
+      authorizer: aws_iam
 
 resources:
   - ${file(serverless-resources/s3.yml)}
   - ${file(serverless-resources/cloudfront.yml)}
+  - ${file(serverless-resources/alarms.yml)}
   - Resources:
-      WebLambdaFunctionUrlInvokePermission:
+      # Lets this stage's CloudFront distribution, and no other caller,
+      # invoke the function through its URL. Lambda wants both statements
+      # for a function URL: InvokeFunctionUrl, and InvokeFunction scoped
+      # to URL invocations.
+      WebLambdaCloudFrontUrlPermission:
+        Type: AWS::Lambda::Permission
+        Properties:
+          FunctionName: !Ref WebLambdaFunction
+          Action: lambda:InvokeFunctionUrl
+          Principal: cloudfront.amazonaws.com
+          SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}"
+      WebLambdaCloudFrontInvokePermission:
         Type: AWS::Lambda::Permission
         Properties:
           FunctionName: !Ref WebLambdaFunction
           Action: lambda:InvokeFunction
-          Principal: "*"
+          Principal: cloudfront.amazonaws.com
+          SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}"
           InvokedViaFunctionUrl: true

@@ -25,16 +25,16 @@ jobs:
     env:
       PREFIX: ${{ inputs.stage == 'prod' && 'PROD' || 'DEV' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
           cache: npm
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
 
@@ -67,6 +67,11 @@ jobs:
           DEV_BASIC_AUTH_USERNAME: ${{ inputs.stage == 'dev' && secrets.DEV_BASIC_AUTH_USERNAME || '' }}
           DEV_BASIC_AUTH_PASSWORD: ${{ inputs.stage == 'dev' && secrets.DEV_BASIC_AUTH_PASSWORD || '' }}
           PROD_CERTIFICATE_ARN: ${{ inputs.stage == 'prod' && secrets.PROD_CERTIFICATE_ARN || '' }}
+          # The header value prod's edge functions expect from the proxy
+          # in front of the site.
+          PROD_ORIGIN_LOCK_SECRET: ${{ inputs.stage == 'prod' && secrets.PROD_ORIGIN_LOCK_SECRET || '' }}
+          # Where the traffic alarms send their text messages.
+          ALERT_PHONE_NUMBER: ${{ secrets.ALERT_PHONE_NUMBER }}
 
       - name: Invalidate CloudFront
         run: node scripts/invalidate-cloudfront.mjs ${{ inputs.stage }}

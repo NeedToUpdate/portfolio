@@ -317,6 +317,7 @@ describe("source code classification", () => {
       "package-lock.json",
       "lib/isr-cache-handler.js",
       "instrumentation-client.ts",
+      "proxy.ts",
     ]) {
       const entry = classifyChange(file, "M", ctx);
       expect(entry.bucket).toBe("broad-config");
@@ -340,6 +341,7 @@ describe("unknown and tooling files", () => {
       "serverless.prod.yml",
       "serverless-resources/cloudfront.yml",
       "jest.config.js",
+      ".env.example",
       "README.md",
     ]) {
       const entry = classifyChange(file, "M", ctx);
@@ -505,7 +507,7 @@ describe("path lists and diff parsing", () => {
     expect(text).not.toContain("/_next/image*");
   });
 
-  it("lists pages that did not exist before the diff", () => {
+  it("lists pages that did not exist before the diff, to purge any cached 404", () => {
     const withLegacy = { ...ctx, slugs: { ...ctx.slugs, legacy: ["server-case"] } };
     expect(
       newPagePaths(
