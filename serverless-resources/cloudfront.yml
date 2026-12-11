@@ -81,20 +81,22 @@ Resources:
           return request;
         }
 
-  # PostHog needs Origin and Authorization plus every query string
-  # forwarded to its origin. This only controls what's sent upstream;
-  # caching itself is governed per-behavior below.
+  # PostHog needs Origin plus every query string forwarded to its origin.
+  # This only controls what's sent upstream; caching itself is governed
+  # per-behavior below. Authorization stays out on purpose: posthog-js
+  # identifies itself with the project token in the request, and on dev
+  # the browser attaches the basic-auth header to every same-origin call,
+  # so forwarding it would hand the dev password to PostHog.
   PostHogOriginRequestPolicy:
     Type: AWS::CloudFront::OriginRequestPolicy
     Properties:
       OriginRequestPolicyConfig:
         Name: ${self:service}-${self:provider.stage}-posthog-origin-request
-        Comment: Forwards auth/origin headers and query strings to PostHog
+        Comment: Forwards the Origin header and query strings to PostHog
         HeadersConfig:
           HeaderBehavior: whitelist
           Headers:
             - Origin
-            - Authorization
         QueryStringsConfig:
           QueryStringBehavior: all
         CookiesConfig:
@@ -121,7 +123,6 @@ Resources:
             HeaderBehavior: whitelist
             Headers:
               - Origin
-              - Authorization
           CookiesConfig:
             CookieBehavior: none
 
