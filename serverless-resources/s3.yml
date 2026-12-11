@@ -1,4 +1,5 @@
-# Static asset and ISR cache bucket. Private; CloudFront reads via OAC.
+# Static asset and ISR cache bucket, and the access-log bucket. Both
+# private; CloudFront reads the first via OAC and writes to the second.
 
 Resources:
   AssetsBucket:
@@ -40,7 +41,42 @@ Resources:
               StringEquals:
                 "AWS:SourceArn": !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}"
 
+  # CloudFront access logs: one line per request, with the client
+  # address, path, status and cache result. They are what says who is
+  # sending the traffic when an alarm fires. ACLs stay enabled because
+  # CloudFront delivers standard logs through a grant it adds to the
+  # bucket ACL. Logs hold visitor addresses, so they expire after 30
+  # days.
+  LogsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: ${self:custom.config.logsBucketName}
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerPreferred
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: CleanupIncompleteUploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 7
+          - Id: ExpireAccessLogs
+            Status: Enabled
+            ExpirationInDays: 30
+
 Outputs:
+  LogsBucketName:
+    Description: CloudFront access logs bucket
+    Value: !Ref LogsBucket
   AssetsBucketName:
     Description: Static assets bucket
     Value: !Ref AssetsBucket
