@@ -37,15 +37,23 @@ Resources:
           EnableAcceptEncodingGzip: true
           QueryStringsConfig:
             # Next.js App Router uses _rsc to separate navigation payloads
-            # from full HTML documents. It must be part of the cache key.
-            QueryStringBehavior: all
+            # from full HTML documents. It must be part of the cache key,
+            # and it is the only query string a page answers to. Keying
+            # on the rest made every ?x=1 a miss that reached the Lambda,
+            # and every shared ?s= link with it.
+            QueryStringBehavior: whitelist
+            QueryStrings:
+              - _rsc
           HeadersConfig:
             HeaderBehavior: none
           CookiesConfig:
             CookieBehavior: none
 
-  # Optimized image URLs are content-addressed by their complete query string
-  # (`url`, `w`, and `q`). Lambda renders each variant once per edge cache.
+  # Optimized image URLs are content-addressed by the three parameters the
+  # optimizer reads (`url`, `w`, and `q`), and the key holds only those:
+  # any other parameter returned the same image as a fresh miss. Accept
+  # stays in the key because the optimizer picks the output format from it.
+  # Lambda renders each variant once per edge cache.
   ImageCachePolicy:
     Type: AWS::CloudFront::CachePolicy
     Properties:
@@ -59,7 +67,11 @@ Resources:
           EnableAcceptEncodingBrotli: true
           EnableAcceptEncodingGzip: true
           QueryStringsConfig:
-            QueryStringBehavior: all
+            QueryStringBehavior: whitelist
+            QueryStrings:
+              - url
+              - w
+              - q
           HeadersConfig:
             HeaderBehavior: whitelist
             Headers:
@@ -132,7 +144,7 @@ Resources:
             CookieBehavior: none
 
   # Runs on every request to the default behavior, before the cache
-  # lookup. Two jobs.
+  # lookup. Three jobs.
   #
   # Basic auth, on a stage that sets the pair (dev). The check has to
   # live here, not in the app: CloudFront signs each origin request, and
@@ -141,6 +153,12 @@ Resources:
   # "user:password", built by CloudFormation, so the header is compared
   # whole and nothing is decoded. /favicon.ico stays open, as it was when
   # the app held the gate.
+  #
+  # Query strings: everything but _rsc is dropped. AppCachePolicy already
+  # keeps the rest out of the cache key; dropping them here keeps them
+  # from the Lambda too, so no parameter the cache ignores can shape a
+  # response the cache then serves to everyone. The browser's own URL is
+  # untouched, so client code still reads ?s= and the like.
   #
   # Markdown for Agents: requests that accept text/markdown are rewritten
   # to the /md mirror, so the HTML and markdown variants each cache under
@@ -154,7 +172,7 @@ Resources:
       Name: ${self:service}-${self:provider.stage}-viewer-request
       AutoPublish: true
       FunctionConfig:
-        Comment: Basic auth where the stage sets it, and markdown negotiation
+        Comment: Basic auth where set, query-string trimming, markdown negotiation
         Runtime: cloudfront-js-2.0
       # !Sub fills in BasicAuth and nothing else; the code holds no other
       # dollar-brace sequence, and must not gain one.
@@ -173,6 +191,8 @@ Resources:
                 };
               }
             }
+            var rsc = request.querystring._rsc;
+            request.querystring = rsc ? { _rsc: rsc } : {};
             var accept = request.headers.accept ? request.headers.accept.value : "";
             var pages = /^\/(?:(?:work|insights|legacy)\/[^\/]+|work|insights|legacy|projects|about|contact)?$/;
             if (accept.indexOf("text/markdown") !== -1 && pages.test(request.uri)) {
