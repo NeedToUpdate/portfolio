@@ -1,0 +1,130 @@
+# Traffic alarms, and the channel they report on.
+#
+# Each alarm watches a five-minute total and fires when two of the last
+# three periods cross its threshold, so one busy burst stays quiet and
+# ten minutes of sustained load does not. The thresholds live in
+# serverless.<stage>.yml. They sit several times above the busiest five
+# minutes the stage sees, and far below the point where the bill moves.
+#
+# Alerts go out as text messages. The number comes from the
+# ALERT_PHONE_NUMBER environment variable (a GitHub Actions secret in
+# CI), in E.164 form: +15551234567. Unset, the alarms still exist and
+# show in the CloudWatch console; nobody is texted.
+
+Conditions:
+  HasAlertPhone: !Not [!Equals ["${env:ALERT_PHONE_NUMBER, ''}", ""]]
+
+Resources:
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: ${self:service}-${self:provider.stage}-alerts
+
+  # Only this account's CloudWatch alarms and budgets may publish.
+  AlertTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics:
+        - !Ref AlertTopic
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AlarmsAndBudgetsPublish
+            Effect: Allow
+            Principal:
+              Service:
+                - cloudwatch.amazonaws.com
+                - budgets.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref AlertTopic
+            Condition:
+              StringEquals:
+                "AWS:SourceAccount": !Ref AWS::AccountId
+
+  AlertPhoneSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasAlertPhone
+    Properties:
+      TopicArn: !Ref AlertTopic
+      Protocol: sms
+      Endpoint: ${env:ALERT_PHONE_NUMBER, ''}
+
+  # Requests that got past the CDN cache and ran the app. The number
+  # that moves the Lambda bill.
+  LambdaInvocationsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ${self:service}-${self:provider.stage}-lambda-invocations-high
+      AlarmDescription: The app is running far more often than normal. Something is getting past the CDN cache.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref WebLambdaFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 2
+      Threshold: ${self:custom.config.alarms.lambdaInvocations}
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # Requests Lambda turned away because the function was at its
+  # reserved concurrency. Visitors on a cache miss are seeing errors.
+  LambdaThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ${self:service}-${self:provider.stage}-lambda-throttled
+      AlarmDescription: The function is pinned at its concurrency cap and turning requests away.
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref WebLambdaFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 2
+      Threshold: ${self:custom.config.alarms.lambdaThrottles}
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # Every request the distribution answered, cached or not. CloudFront
+  # bills each one, so a flood costs money even when the cache holds.
+  # CloudFront reports its metrics in us-east-1 under Region=Global.
+  CloudFrontRequestsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ${self:service}-${self:provider.stage}-cloudfront-requests-high
+      AlarmDescription: The distribution is taking far more requests than normal.
+      Namespace: AWS/CloudFront
+      MetricName: Requests
+      Dimensions:
+        - Name: DistributionId
+          Value: !Ref CloudFrontDistribution
+        - Name: Region
+          Value: Global
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 2
+      Threshold: ${self:custom.config.alarms.cloudfrontRequests}
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+Outputs:
+  AlertTopicArn:
+    Description: SNS topic the traffic alarms publish to
+    Value: !Ref AlertTopic

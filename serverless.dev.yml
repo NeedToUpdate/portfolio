@@ -17,3 +17,11 @@ s3BucketName: portfolio-site-assets-dev
 # site deploys open.
 basicAuthUsername: ${env:DEV_BASIC_AUTH_USERNAME, ''}
 basicAuthPassword: ${env:DEV_BASIC_AUTH_PASSWORD, ''}
+
+# Alarm thresholds, each a total per five minutes
+# (serverless-resources/alarms.yml). Dev sees a deploy check and one
+# reader, so anything in the hundreds is not that reader.
+alarms:
+  lambdaInvocations: 300
+  lambdaThrottles: 50
+  cloudfrontRequests: 1000

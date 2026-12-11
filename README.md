@@ -30,6 +30,7 @@ Turbopack occasionally holds on to old state. Two cases seen so far: a newly add
 - **ISR cache in S3.** `lib/isr-cache-handler.js` stores the cache under `_cache/` in the assets bucket.
 - **Basic auth on dev.** A CloudFront function checks it at the edge when the stage sets `DEV_BASIC_AUTH_USERNAME` and `DEV_BASIC_AUTH_PASSWORD`. Prod sets neither.
 - **Markdown for agents.** Every page has a markdown twin under `/md` (`lib/agent-markdown.ts`), served when a request accepts `text/markdown`. `proxy.ts` rewrites at the origin; a CloudFront function does the same at the edge, and a test keeps its pattern in step with the registry.
+- **Traffic alarms.** CloudWatch alarms on Lambda invocations, Lambda throttles, and CloudFront requests text the number in `ALERT_PHONE_NUMBER` when a stage runs far above its normal load (`serverless-resources/alarms.yml`).
 - **Targeted cache invalidation.** After a deploy, `scripts/invalidate-cloudfront.mjs` maps the changed files to the URLs they affect through the import graph, and the prod deploy pings IndexNow with the same list. Every PR previews the list first: a "Cache invalidation preview" check writes it to the run summary and to a PR comment.
 
 ## Content
@@ -86,7 +87,7 @@ Insights and legacy articles can use these without importing them (`components/c
 One-time setup per environment:
 
 1. An ACM certificate in `us-east-1` for the domain.
-2. GitHub Actions secrets: `SERVERLESS_ACCESS_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `PROD_CERTIFICATE_ARN`, `DEV_CERTIFICATE_ARN`, `DEV_BASIC_AUTH_USERNAME`, `DEV_BASIC_AUTH_PASSWORD`, `DEV_POSTHOG_PROJECT_TOKEN`, `PROD_POSTHOG_PROJECT_TOKEN`.
+2. GitHub Actions secrets: `SERVERLESS_ACCESS_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `PROD_CERTIFICATE_ARN`, `DEV_CERTIFICATE_ARN`, `DEV_BASIC_AUTH_USERNAME`, `DEV_BASIC_AUTH_PASSWORD`, `DEV_POSTHOG_PROJECT_TOKEN`, `PROD_POSTHOG_PROJECT_TOKEN`, `ALERT_PHONE_NUMBER`.
 3. After the first deploy, point a DNS CNAME at the CloudFront domain from the stack outputs.
 
 Deploys run on Serverless Framework v4, which refuses to run until it is signed in. CI signs in with `SERVERLESS_ACCESS_KEY`, created on the Access Keys page of the Serverless dashboard. The free tier covers this site.
