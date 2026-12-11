@@ -119,8 +119,9 @@ async function computeInvalidation() {
     if (entry.warn) warnings.push(`\`${file}\` (${entry.bucket}) matched no rule — invalidating nothing for it`);
   }
 
-  // A changed shared component reaches new pages too; they were never cached.
-  for (const p of newPagePaths(changed, ctx)) paths.delete(p);
+  // A page new in this diff may still hold a cached 404, left by anyone
+  // who asked for its URL before it existed. Purge its exact path.
+  for (const p of newPagePaths(changed, ctx)) paths.add(p);
 
   // Each purged page's prefetch payloads ("<page>?_rsc=...") are cached
   // under their own keys; "<page>?*" purges them with the page.

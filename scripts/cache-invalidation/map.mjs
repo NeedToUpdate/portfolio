@@ -66,14 +66,14 @@ const BROAD_CONFIG_FILES = new Set([
   // in front of) every page, so they touch every text route.
   "instrumentation.ts",
   "instrumentation-client.ts",
-  "middleware.ts",
+  "proxy.ts",
 ]);
 
 // Repo plumbing that never changes a served byte. Kept explicit so the
 // report can distinguish "known no-op" from "unrecognized file" — both
 // invalidate nothing, but the latter deserves a warning.
 const TOOLING_RE =
-  /^(\.github\/|scripts\/|tests\/|serverless-resources\/|backup\/|docs\/)|^(serverless(\.[a-z]+)?\.yml|jest\.config\.js|jest\.setup\.js|\.eslintrc\.json|\.gitignore|README\.md|next-env\.d\.ts)$/;
+  /^(\.github\/|scripts\/|tests\/|serverless-resources\/|backup\/|docs\/)|^(serverless(\.[a-z]+)?\.yml|jest\.config\.js|jest\.setup\.js|\.eslintrc\.json|\.gitignore|\.env\.example|README\.md|next-env\.d\.ts)$/;
 
 const SOURCE_EXT_RE = /\.(tsx?|jsx?|mjs|cjs|css)$/;
 
@@ -107,8 +107,8 @@ export function listSlugs(dir) {
 
 /**
  * Returns the public detail route introduced by a newly added content file.
- * CloudFront deliberately omits these never-cached URLs from invalidation,
- * while consumers such as IndexNow still need to announce them.
+ * IndexNow announces these; the invalidator purges them through
+ * newPagePaths below.
  */
 export function addedContentDetailPath(file, status) {
   if (status !== "A") return null;
@@ -118,11 +118,13 @@ export function addedContentDetailPath(file, status) {
 
 /**
  * Pages that did not exist before this diff: new content detail pages, new
- * static routes, and every slug under a new collection route. Nothing was
- * cached at these URLs, so a changed shared component that reaches them
- * through the import graph must not put them in the invalidation. A path
- * a deleted file used to serve (a route replaced by a new file at the same
- * URL) was cached, so it stays.
+ * static routes, and every slug under a new collection route. No page was
+ * cached at these URLs, but a 404 may be: every response is cached for a
+ * day, including the 404 served to anyone who asked for the URL before it
+ * existed. The slug of an unpublished article is no secret (the repo and
+ * its branch names are public), so the invalidator purges each of these
+ * exact paths. A path a deleted file used to serve (a route replaced by a
+ * new file at the same URL) is left out: its own rule already evicts it.
  */
 export function newPagePaths(changed, ctx) {
   const added = new Set();
@@ -216,10 +218,11 @@ export function optimizerVariantPaths(urlPath) {
 /**
  * The prefetch payload paths for the HTML pages in a path list. The App
  * Router fetches a linked page's data as "<page>?_rsc=<hash>", and the
- * app cache policy keys on every query string, so CloudFront caches those
- * apart from "<page>". AWS purges a query-string variant only when the
- * invalidation path covers it, so each page also gets "<page>?*": the
- * trailing wildcard matches that page's query strings and nothing else.
+ * app cache policy keys on _rsc (and on no other query string), so
+ * CloudFront caches those apart from "<page>". AWS purges a query-string
+ * variant only when the invalidation path covers it, so each page also
+ * gets "<page>?*": the trailing wildcard matches that page's query
+ * strings and nothing else.
  * Without it, a deploy leaves the old build's payloads in the cache, and
  * prefetched links preload fonts the new build no longer has.
  * Markdown twins, text files, and images have no prefetch payloads.
@@ -360,7 +363,7 @@ export function classifyChange(file, status, ctx) {
     return {
       bucket: c.key === "insights" ? "insight" : c.key,
       slug,
-      // A brand-new slug was never cached, so its own paths need nothing.
+      // A brand-new slug's own paths come from newPagePaths instead.
       paths: [
         ...(status === "A" ? [] : withTwins([`${c.route}/${slug}`])),
         ...withTwins([c.route, ...c.listedOn]),
@@ -442,9 +445,10 @@ export function classifyChange(file, status, ctx) {
   if (isSourceFile(file)) {
     const servedPath = staticRoutePath(file);
     if (servedPath !== null && status === "A") {
-      // Brand new route: nothing was ever cached at this path, so there's
-      // nothing to purge. New pages need their sitemap entry refreshed;
-      // new non-page routes (API-shaped route.ts) don't even need that.
+      // Brand new route: no page was ever cached at this path. New pages
+      // need their sitemap entry refreshed, and newPagePaths covers a 404
+      // cached at the page's own URL; new non-page routes (API-shaped
+      // route.ts) need neither.
       return isPageFile(file)
         ? { bucket: "new-route", paths: ["/sitemap.xml"] }
         : { bucket: "new-route", paths: [] };

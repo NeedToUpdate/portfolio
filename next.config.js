@@ -8,6 +8,8 @@ const nextConfig = {
     .map((origin) => origin.trim())
     .filter(Boolean),
   reactStrictMode: true,
+  // No X-Powered-By header: it names the framework to anyone scanning.
+  poweredByHeader: false,
   // Inline CSS into the HTML so the stylesheet stops blocking first
   // render (App Router native; optimizeCss/beasties is Pages-only).
   experimental: {
@@ -75,9 +77,12 @@ const nextConfig = {
           `script-src ${scriptSources.join(" ")}`,
           "style-src 'self' 'unsafe-inline'",
           "font-src 'self' data:",
-          "img-src 'self' https: data: blob:",
+          // Every image is local, as the images block above says. An
+          // article that embeds one from another host must add it here.
+          "img-src 'self' data: blob:",
           "connect-src 'self'",
           "base-uri 'self'",
+          "form-action 'self'",
           "object-src 'none'",
           "frame-ancestors 'self'",
         ].join("; "),

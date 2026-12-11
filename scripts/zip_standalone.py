@@ -114,6 +114,12 @@ def zip_standalone() -> None:
     with zipfile.ZipFile(ZIP_PATH, "w", zipfile.ZIP_DEFLATED) as zf:
         for root, _dirs, files in os.walk(STANDALONE_DIR):
             for file in files:
+                # Next copies the repo's .env files into the standalone
+                # output. On a local deploy those hold deploy secrets the
+                # Lambda never reads; its settings come from serverless.yml.
+                if file.startswith(".env"):
+                    print(f"skipped {os.path.join(root, file)}")
+                    continue
                 file_path = os.path.join(root, file)
                 arcname = os.path.relpath(file_path, STANDALONE_DIR).replace(os.sep, "/")
                 info = zipfile.ZipInfo(arcname)

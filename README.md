@@ -26,9 +26,9 @@ Turbopack occasionally holds on to old state. Two cases seen so far: a newly add
 
 - **Next.js 16, App Router, `output: standalone`.** The build produces a self-contained Node server.
 - **Lambda + Lambda Web Adapter.** The standalone server runs unmodified inside a Lambda function.
-- **CloudFront.** Default origin is the Lambda function URL. `/_next/static/*` and `/images/*` come from S3.
+- **CloudFront.** Default origin is the Lambda function URL, which accepts only requests this distribution signs. `/_next/static/*` and `/images/*` come from S3. The default behavior is read-only and keys its cache on the path and `_rsc` alone.
 - **ISR cache in S3.** `lib/isr-cache-handler.js` stores the cache under `_cache/` in the assets bucket.
-- **Basic auth on dev.** `proxy.ts` enforces it when `BASIC_AUTH_USERNAME` and `BASIC_AUTH_PASSWORD` are set. Prod sets neither.
+- **Basic auth on dev.** A CloudFront function checks it at the edge when the stage sets `DEV_BASIC_AUTH_USERNAME` and `DEV_BASIC_AUTH_PASSWORD`. Prod sets neither.
 - **Markdown for agents.** Every page has a markdown twin under `/md` (`lib/agent-markdown.ts`), served when a request accepts `text/markdown`. `proxy.ts` rewrites at the origin; a CloudFront function does the same at the edge, and a test keeps its pattern in step with the registry.
 - **Targeted cache invalidation.** After a deploy, `scripts/invalidate-cloudfront.mjs` maps the changed files to the URLs they affect through the import graph, and the prod deploy pings IndexNow with the same list. Every PR previews the list first: a "Cache invalidation preview" check writes it to the run summary and to a PR comment.
 
