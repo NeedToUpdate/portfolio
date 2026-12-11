@@ -12,6 +12,8 @@ certificateArn: ${env:DEV_CERTIFICATE_ARN, ''}
 # S3 bucket names are global; change this if the name is taken.
 s3BucketName: portfolio-site-assets-dev
 
-# Basic auth gate. Both values must be set or the site deploys open.
+# Basic auth gate, checked at the CloudFront edge (ViewerRequestFunction
+# in serverless-resources/cloudfront.yml). Both values must be set or the
+# site deploys open.
 basicAuthUsername: ${env:DEV_BASIC_AUTH_USERNAME, ''}
 basicAuthPassword: ${env:DEV_BASIC_AUTH_PASSWORD, ''}

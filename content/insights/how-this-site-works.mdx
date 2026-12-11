@@ -25,7 +25,7 @@ CloudFront sits in front with two origins. Page requests and API calls go to the
 
 <RequestPathExplorer />
 
-There are two environments with separate Lambda functions, S3 buckets, and CloudFront distributions. Pushing to `main` deploys production. Pushing to `dev` deploys a preview at a separate domain, locked behind basic auth in the Next.js middleware. Production has no auth variables set, so the same middleware passes traffic through untouched.
+There are two environments with separate Lambda functions, S3 buckets, and CloudFront distributions. Pushing to `main` deploys production. Pushing to `dev` deploys a preview at a separate domain, locked behind basic auth at the CloudFront edge. Production has no auth variables set, so the same edge function passes traffic through untouched.
 
 The practical result is "serverless side rendered" Next.js. It behaves like a real server-rendered app, but scales down to zero and fans out automatically under traffic. For a portfolio-sized site, Lambda's free tier can absorb a large amount of traffic before there is any meaningful compute bill.
 

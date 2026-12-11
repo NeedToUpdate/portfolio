@@ -2,6 +2,11 @@
 
 Conditions:
   IsDevStage: !Equals ["${self:provider.stage}", "dev"]
+  # The stage sets both halves of a basic-auth pair. Dev does; prod sets
+  # neither, and a stage with only one half deploys open.
+  HasBasicAuth: !And
+    - !Not [!Equals ["${self:custom.config.basicAuthUsername, ''}", ""]]
+    - !Not [!Equals ["${self:custom.config.basicAuthPassword, ''}", ""]]
 
 Resources:
   OriginAccessControl:
@@ -13,15 +18,17 @@ Resources:
         SigningBehavior: always
         SigningProtocol: sigv4
 
-  # Respects origin Cache-Control headers. Includes Authorization in the
-  # cache key so basic auth reaches the Lambda on dev. Prod requests carry
-  # no Authorization header, so the cache key is unaffected there.
+  # Respects origin Cache-Control headers. No request header joins the
+  # cache key: a header in the key is a free cache bypass, since every new
+  # value a client invents is a miss that reaches the Lambda. Dev's basic
+  # auth needs no place here; ViewerRequestFunction checks it before the
+  # cache lookup.
   AppCachePolicy:
     Type: AWS::CloudFront::CachePolicy
     Properties:
       CachePolicyConfig:
         Name: ${self:service}-${self:provider.stage}-app
-        Comment: Next.js pages, origin-controlled TTL, auth-aware
+        Comment: Next.js pages, origin-controlled TTL
         DefaultTTL: 3600
         MaxTTL: 31536000
         MinTTL: 0
@@ -33,9 +40,7 @@ Resources:
             # from full HTML documents. It must be part of the cache key.
             QueryStringBehavior: all
           HeadersConfig:
-            HeaderBehavior: whitelist
-            Headers:
-              - Authorization
+            HeaderBehavior: none
           CookiesConfig:
             CookieBehavior: none
 
@@ -126,43 +131,74 @@ Resources:
           CookiesConfig:
             CookieBehavior: none
 
+  # Runs on every request to the default behavior, before the cache
+  # lookup. Two jobs.
+  #
+  # Basic auth, on a stage that sets the pair (dev). The check has to
+  # live here, not in the app: CloudFront signs each origin request, and
+  # the signature takes the Authorization header, so the Lambda never
+  # sees the one the browser sent. The expected value is the base64 of
+  # "user:password", built by CloudFormation, so the header is compared
+  # whole and nothing is decoded. /favicon.ico stays open, as it was when
+  # the app held the gate.
+  #
   # Markdown for Agents: requests that accept text/markdown are rewritten
-  # to the /md mirror before the cache lookup, so the HTML and markdown
-  # variants each cache under their own URL and the Accept header never
-  # joins the cache key (which would fragment it per browser). The page
-  # allowlist must stay in sync with AGENT_PAGE_PATTERN in proxy.ts,
-  # which applies the same rewrite at the origin for dev and local runs.
-  MarkdownNegotiationFunction:
+  # to the /md mirror, so the HTML and markdown variants each cache under
+  # their own URL and the Accept header never joins the cache key (which
+  # would fragment it per browser). The page allowlist must stay in sync
+  # with AGENT_PAGE_PATTERN in proxy.ts, which applies the same rewrite
+  # for local runs.
+  ViewerRequestFunction:
     Type: AWS::CloudFront::Function
     Properties:
-      Name: ${self:service}-${self:provider.stage}-markdown-negotiation
+      Name: ${self:service}-${self:provider.stage}-viewer-request
       AutoPublish: true
       FunctionConfig:
-        Comment: Serves the /md markdown mirror to agents that ask for it
+        Comment: Basic auth where the stage sets it, and markdown negotiation
         Runtime: cloudfront-js-2.0
-      FunctionCode: |
-        function handler(event) {
-          var request = event.request;
-          var accept = request.headers.accept ? request.headers.accept.value : "";
-          var pages = /^\/(?:(?:work|insights|legacy)\/[^\/]+|work|insights|legacy|projects|about|contact)?$/;
-          if (accept.indexOf("text/markdown") !== -1 && pages.test(request.uri)) {
-            request.uri = request.uri === "/" ? "/md" : "/md" + request.uri;
+      # !Sub fills in BasicAuth and nothing else; the code holds no other
+      # dollar-brace sequence, and must not gain one.
+      FunctionCode: !Sub
+        - |
+          var basicAuth = "${BasicAuth}";
+          function handler(event) {
+            var request = event.request;
+            if (basicAuth && request.uri !== "/favicon.ico") {
+              var sent = request.headers.authorization ? request.headers.authorization.value : "";
+              if (sent !== "Basic " + basicAuth) {
+                return {
+                  statusCode: 401,
+                  statusDescription: "Unauthorized",
+                  headers: { "www-authenticate": { value: 'Basic realm="Dev Site"' } }
+                };
+              }
+            }
+            var accept = request.headers.accept ? request.headers.accept.value : "";
+            var pages = /^\/(?:(?:work|insights|legacy)\/[^\/]+|work|insights|legacy|projects|about|contact)?$/;
+            if (accept.indexOf("text/markdown") !== -1 && pages.test(request.uri)) {
+              request.uri = request.uri === "/" ? "/md" : "/md" + request.uri;
+            }
+            return request;
           }
-          return request;
-        }
+        - BasicAuth: !If
+            - HasBasicAuth
+            - Fn::Base64: "${self:custom.config.basicAuthUsername, ''}:${self:custom.config.basicAuthPassword, ''}"
+            - ""
 
+  # Keeps the dev stage out of search indexes, whether or not its auth
+  # pair is set.
   DevResponseHeadersPolicy:
     Type: AWS::CloudFront::ResponseHeadersPolicy
     Condition: IsDevStage
     Properties:
       ResponseHeadersPolicyConfig:
         Name: ${self:service}-${self:provider.stage}-auth
-        Comment: Restores the browser Basic Auth challenge header for dev
+        Comment: Marks every dev response noindex
         CustomHeadersConfig:
           Items:
-            - Header: WWW-Authenticate
-              Value: Basic realm="Dev Site"
-              Override: false
+            - Header: X-Robots-Tag
+              Value: noindex, nofollow
+              Override: true
 
   CloudFrontDistribution:
     Type: AWS::CloudFront::Distribution
@@ -226,7 +262,7 @@ Resources:
               - 67f7725c-6f97-4210-82d7-5512b31e9d03 # Managed SecurityHeaders
           FunctionAssociations:
             - EventType: viewer-request
-              FunctionARN: !GetAtt MarkdownNegotiationFunction.FunctionMetadata.FunctionARN
+              FunctionARN: !GetAtt ViewerRequestFunction.FunctionMetadata.FunctionARN
           Compress: true
         CacheBehaviors:
           # Order matters: CloudFront matches the first pattern in this

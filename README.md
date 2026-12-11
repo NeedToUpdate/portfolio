@@ -28,7 +28,7 @@ Turbopack occasionally holds on to old state. Two cases seen so far: a newly add
 - **Lambda + Lambda Web Adapter.** The standalone server runs unmodified inside a Lambda function.
 - **CloudFront.** Default origin is the Lambda function URL. `/_next/static/*` and `/images/*` come from S3.
 - **ISR cache in S3.** `lib/isr-cache-handler.js` stores the cache under `_cache/` in the assets bucket.
-- **Basic auth on dev.** `proxy.ts` enforces it when `BASIC_AUTH_USERNAME` and `BASIC_AUTH_PASSWORD` are set. Prod sets neither.
+- **Basic auth on dev.** A CloudFront function checks it at the edge when the stage sets `DEV_BASIC_AUTH_USERNAME` and `DEV_BASIC_AUTH_PASSWORD`. Prod sets neither.
 - **Markdown for agents.** Every page has a markdown twin under `/md` (`lib/agent-markdown.ts`), served when a request accepts `text/markdown`. `proxy.ts` rewrites at the origin; a CloudFront function does the same at the edge, and a test keeps its pattern in step with the registry.
 - **Targeted cache invalidation.** After a deploy, `scripts/invalidate-cloudfront.mjs` maps the changed files to the URLs they affect through the import graph, and the prod deploy pings IndexNow with the same list. Every PR previews the list first: a "Cache invalidation preview" check writes it to the run summary and to a PR comment.
 

@@ -90,8 +90,6 @@ functions:
       RUST_LOG: info
       SITE_URL: https://${self:custom.config.domainName}
       S3_CACHE_BUCKET_NAME: ${self:custom.config.s3BucketName}
-      BASIC_AUTH_USERNAME: ${self:custom.config.basicAuthUsername, ''}
-      BASIC_AUTH_PASSWORD: ${self:custom.config.basicAuthPassword, ''}
     package:
       artifact: .next/standalone.zip
     url: true

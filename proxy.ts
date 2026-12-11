@@ -3,16 +3,18 @@ import { NextResponse } from "next/server";
 import { agentPagePatternSource, mdTwin } from "@/lib/collections.mjs";
 
 /**
- * Origin proxy: basic auth for the dev environment, plus the
- * agent-facing content negotiation and discovery headers.
+ * Origin proxy: the agent-facing content negotiation and discovery
+ * headers. The dev stage's basic auth is not here. CloudFront signs its
+ * requests to the Lambda, which takes the Authorization header, so
+ * ViewerRequestFunction in serverless-resources/cloudfront.yml checks
+ * the password at the edge.
  */
 
 /**
  * Pages that have a markdown twin under /md, from the registry in
- * lib/collections.mjs. The MarkdownNegotiationFunction in
- * serverless-resources/cloudfront.yml applies the same rewrite at the
- * CloudFront edge, so each variant caches under its own URL and the
- * Accept header never joins the cache key; tests/collections.test.ts
+ * lib/collections.mjs. ViewerRequestFunction applies the same rewrite
+ * at the CloudFront edge, so each variant caches under its own URL and
+ * the Accept header never joins the cache key; tests/collections.test.ts
  * holds its literal copy of this pattern to the registry.
  */
 const AGENT_PAGE_PATTERN = new RegExp(agentPagePatternSource());
@@ -32,43 +34,14 @@ function discoveryLinkHeader(pathname: string): string {
   ].join(", ");
 }
 
-function isAuthorized(
-  request: NextRequest,
-  username: string,
-  password: string,
-): boolean {
-  const authHeader = request.headers.get("authorization");
-  if (!authHeader) return false;
-  const [scheme, encoded] = authHeader.split(" ");
-  if (scheme !== "Basic" || !encoded) return false;
-  const [user, pwd] = atob(encoded).split(":");
-  return user === username && pwd === password;
-}
-
 export default function proxy(request: NextRequest) {
-  // Basic auth gate for the dev environment. Active only when
-  // BASIC_AUTH_USERNAME and BASIC_AUTH_PASSWORD are set on the
-  // Lambda. Prod sets neither, so every request passes through.
-  const username = process.env.BASIC_AUTH_USERNAME;
-  const password = process.env.BASIC_AUTH_PASSWORD;
-  const authActive = Boolean(username && password);
-
-  if (authActive && !isAuthorized(request, username!, password!)) {
-    return new Response("Authentication required", {
-      status: 401,
-      headers: {
-        "WWW-Authenticate": 'Basic realm="Dev Site"',
-      },
-    });
-  }
-
   const { pathname } = request.nextUrl;
   const isAgentPage = AGENT_PAGE_PATTERN.test(pathname);
 
   // Markdown for Agents: a page request that accepts text/markdown is
-  // served the page's markdown twin instead of HTML. In production the
-  // CloudFront function has already rewritten the URI before it gets
-  // here; this covers dev, next start, and direct-to-origin requests.
+  // served the page's markdown twin instead of HTML. Behind CloudFront
+  // the edge function has already rewritten the URI before it gets
+  // here; this covers next dev and next start.
   const wantsMarkdown = (request.headers.get("accept") ?? "").includes(
     "text/markdown",
   );
@@ -87,17 +60,11 @@ export default function proxy(request: NextRequest) {
     }
   }
 
-  if (authActive) {
-    // Keep the protected environment out of search indexes.
-    response.headers.set("X-Robots-Tag", "noindex, nofollow");
-  }
-
   return response;
 }
 
 export const config = {
-  // Public assets are also fetched internally by Next's image optimizer.
-  // Keeping /images behind this gate would turn that internal fetch into a
-  // 401 response without an image Content-Type.
+  // Static assets and optimizer variants have no markdown twin and need
+  // no discovery headers.
   matcher: "/((?!_next/static|_next/image|images/|favicon.ico).*)",
 };
