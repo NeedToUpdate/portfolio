@@ -18,6 +18,20 @@ Resources:
         SigningBehavior: always
         SigningProtocol: sigv4
 
+  # CloudFront signs every request it sends to the Lambda function URL
+  # (SigV4, in the Authorization header). The function's resource policy
+  # in serverless.yml lets this distribution invoke it, and the URL's IAM
+  # auth turns away anything unsigned, so the app is reachable through
+  # CloudFront and nowhere else.
+  LambdaOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: ${self:service}-${self:provider.stage}-lambda-oac
+        OriginAccessControlOriginType: lambda
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
   # Respects origin Cache-Control headers. No request header joins the
   # cache key: a header in the key is a free cache bypass, since every new
   # value a client invents is a miss that reaches the Lambda. Dev's basic
@@ -257,6 +271,7 @@ Resources:
           - Id: LambdaOrigin
             DomainName:
               !Select [2, !Split ["/", !GetAtt WebLambdaFunctionUrl.FunctionUrl]]
+            OriginAccessControlId: !Ref LambdaOriginAccessControl
             CustomOriginConfig:
               HTTPPort: 443
               OriginProtocolPolicy: https-only
