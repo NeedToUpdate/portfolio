@@ -4,7 +4,6 @@ title: "Invoice Manager"
 description: "A cloud invoice PDF generator."
 thumbnail: "/images/invoice.webp"
 techs: ["nextjs", "tailwind", "mongodb"]
-url: "https://invoice.artnikitin.dev"
+url: "/legacy/invoice-app"
 order: 15
-legacySlug: "invoice-app"
 ---
