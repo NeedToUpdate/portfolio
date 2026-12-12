@@ -18,7 +18,7 @@ logsBucketName: portfolio-site-logs-prod
 # the requests that arrive without it; "enforce" answers them with a 403.
 # With no secret the lock is off, whatever the mode.
 originLockSecret: ${env:PROD_ORIGIN_LOCK_SECRET, ''}
-originLock: observe
+originLock: enforce
 
 # Alarm thresholds, each a total per five minutes
 # (serverless-resources/alarms.yml). Set several times above the busiest
