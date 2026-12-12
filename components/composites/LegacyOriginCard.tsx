@@ -14,7 +14,8 @@ const SITE_WRITEUP = "/legacy/icandoathing";
  * from. On a ported post it also says when the post first went up: the
  * article's own date line shows when the project was built, so the
  * post date lives here. The site write-up was never a post and carries
- * no date. The thumbnail is a screenshot of the original page.
+ * no date, and with icandoathing.com offline its card links nowhere.
+ * The thumbnail is a screenshot of the original page.
  */
 export default function LegacyOriginCard({ article }: LegacyOriginCardProps) {
   const isSite = article.kind === "site";
@@ -22,14 +23,9 @@ export default function LegacyOriginCard({ article }: LegacyOriginCardProps) {
   return (
     <aside aria-label="About this legacy article" data-nosnippet className="mt-8">
       {isSite ? (
-        <TaperCard
-          image={article.previewImage}
-          eyebrow="Legacy project"
-          cta="Visit icandoathing.com"
-          href={article.originalUrl}
-          external
-        >
+        <TaperCard image={article.previewImage} eyebrow="Legacy project" muted>
           This is a write-up of icandoathing.com, the site my legacy articles were first posted on.
+          It&apos;s offline now.
         </TaperCard>
       ) : (
         <TaperCard
