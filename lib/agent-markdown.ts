@@ -404,7 +404,7 @@ function legacyPage(slug: string): AgentPage | undefined {
 
   const origin =
     article.kind === "site"
-      ? `Legacy project: a write-up of ${article.originalUrl}, the site Art's legacy articles were first posted on.`
+      ? `Legacy project: a write-up of ${article.originalUrl}, the site Art's legacy articles were first posted on. It is offline now.`
       : `Legacy article: a lightly cleaned-up rewrite of a post first published on icandoathing.com. About the site: ${abs("/legacy/icandoathing")}`;
 
   const markdown = `# ${article.title}
