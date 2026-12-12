@@ -26,7 +26,7 @@ Turbopack occasionally holds on to old state. Two cases seen so far: a newly add
 
 - **Next.js 16, App Router, `output: standalone`.** The build produces a self-contained Node server.
 - **Lambda + Lambda Web Adapter.** The standalone server runs unmodified inside a Lambda function.
-- **CloudFront.** Default origin is the Lambda function URL, which accepts only requests this distribution signs. `/_next/static/*` and `/images/*` come from S3. The default behavior is read-only and keys its cache on the path and `_rsc` alone.
+- **CloudFront.** Default origin is the Lambda function URL, which accepts only requests this distribution signs. `/_next/static/*` and `/images/*` come from S3. The default behavior takes only GET and HEAD and keys its cache on the path and `_rsc` alone. Image requests are checked at the edge: a CloudFront function refuses any `/_next/image` URL the site would not generate.
 - **ISR cache in S3.** `lib/isr-cache-handler.js` stores the cache under `_cache/` in the assets bucket.
 - **Basic auth on dev.** A CloudFront function checks it at the edge when the stage sets `DEV_BASIC_AUTH_USERNAME` and `DEV_BASIC_AUTH_PASSWORD`. Prod sets neither.
 - **Origin lock on prod.** Prod sits behind a proxy that adds a secret `x-origin-lock` header (`PROD_ORIGIN_LOCK_SECRET`). A CloudFront function on every behavior checks it, so the distribution's own `cloudfront.net` hostname is no way around the proxy. `originLock` in `serverless.prod.yml` switches between logging the misses and refusing them.
