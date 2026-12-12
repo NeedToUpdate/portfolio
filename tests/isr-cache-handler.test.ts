@@ -41,7 +41,7 @@ describe("ISR cache handler", () => {
     process.env.S3_CACHE_BUCKET_NAME = "test-bucket";
     send.mockReset();
     send.mockImplementation(async (command: { get?: unknown }) =>
-      command.get ? { Body: Readable.from([entry("<h1>404</h1>")]), LastModified: new Date(1) } : {},
+      command.get ? { Body: Readable.from([Buffer.from(entry("<h1>404</h1>"))]), LastModified: new Date(1) } : {},
     );
   });
 
