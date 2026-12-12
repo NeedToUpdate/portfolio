@@ -21,6 +21,11 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+// Every slug is known at build time. A request for any other one gets
+// the 404 without a render, and without a 404 page written to the ISR
+// cache in S3 for each made-up URL.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getLegacyArticles().map(({ slug }) => ({ slug }));
 }
