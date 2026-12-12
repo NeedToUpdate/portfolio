@@ -66,7 +66,8 @@ Resources:
   # Optimized image URLs are content-addressed by the three parameters the
   # optimizer reads (`url`, `w`, and `q`), and the key holds only those:
   # any other parameter returned the same image as a fresh miss. Accept
-  # stays in the key because the optimizer picks the output format from it.
+  # stays in the key because the optimizer picks the output format from
+  # it; ImageRequestFunction first reduces it to two possible values.
   # Lambda renders each variant once per edge cache.
   ImageCachePolicy:
     Type: AWS::CloudFront::CachePolicy
@@ -136,7 +137,7 @@ Resources:
   # header. Each viewer-request function on this distribution checks it
   # before the cache lookup, so the distribution's own cloudfront.net
   # hostname, which skips the proxy along with its rate limits and
-  # blocks, is no way in. Three functions carry the same check: a
+  # blocks, is no way in. Four functions carry the same check: a
   # behavior takes one viewer-request function, and every behavior needs
   # the lock, since one open path is still a way around. This one covers
   # the behaviors that have nothing else to do at the edge. The header
@@ -173,6 +174,89 @@ Resources:
                 var host = request.headers.host ? request.headers.host.value : "-";
                 console.log("origin-lock miss " + event.viewer.ip + " " + host + " " + request.uri);
               }
+            }
+            return request;
+          }
+        - LockSecret: "${self:custom.config.originLockSecret, ''}"
+          LockMode: "${self:custom.config.originLock, 'observe'}"
+
+  # Runs on /_next/image, before the cache lookup. The image optimizer is
+  # the most expensive thing the Lambda does, and every distinct request
+  # is a cache miss that runs it, so this function leaves a client no way
+  # to mint new ones.
+  #
+  # Parameters: the request must carry one url, one w and one q. url must
+  # be a file under /images/, w a width next/image generates, q a quality
+  # the config allows. Anything else gets a 400 here, not from the Lambda.
+  # The query string is then rebuilt from those three values with url
+  # encoded one way, so an image has one cache key however the client
+  # spelled it. tests/image-request.test.ts keeps the lists in step with
+  # next.config.js and with the files in public/images.
+  #
+  # Accept: the optimizer serves WebP to a client whose Accept header
+  # names image/webp, and the source format otherwise. The header is in
+  # the cache key (ImageCachePolicy), so it is reduced to those two
+  # cases: "image/webp", or absent.
+  #
+  # The origin lock comes first (see OriginLockFunction).
+  ImageRequestFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: ${self:service}-${self:provider.stage}-image-request
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Origin lock where set, image parameter checks, Accept reduced to two cases
+        Runtime: cloudfront-js-2.0
+      # !Sub fills in LockSecret and LockMode and nothing else; the code
+      # holds no other dollar-brace sequence, and must not gain one.
+      FunctionCode: !Sub
+        - |
+          var lockSecret = "${LockSecret}";
+          var lockEnforced = "${LockMode}" === "enforce";
+          var widths = ["640", "750", "828", "1080", "1200", "1920", "2048", "3840", "32", "48", "64", "96", "128", "256", "384"];
+          var qualities = ["75"];
+          var source = /^\/images\/[A-Za-z0-9._\/-]+$/;
+          function handler(event) {
+            var request = event.request;
+            if (lockSecret) {
+              var lock = request.headers["x-origin-lock"];
+              delete request.headers["x-origin-lock"];
+              if (!lock || lock.value !== lockSecret) {
+                if (lockEnforced) {
+                  return { statusCode: 403, statusDescription: "Forbidden" };
+                }
+                var host = request.headers.host ? request.headers.host.value : "-";
+                console.log("origin-lock miss " + event.viewer.ip + " " + host + " " + request.uri);
+              }
+            }
+            var url = request.querystring.url;
+            var w = request.querystring.w;
+            var q = request.querystring.q;
+            var src = "";
+            if (url && !url.multiValue) {
+              try {
+                src = decodeURIComponent(url.value);
+              } catch (e) {
+                src = "";
+              }
+            }
+            if (
+              !source.test(src) || src.indexOf("..") !== -1 ||
+              !w || w.multiValue || widths.indexOf(w.value) === -1 ||
+              !q || q.multiValue || qualities.indexOf(q.value) === -1
+            ) {
+              return { statusCode: 400, statusDescription: "Bad Request" };
+            }
+            request.querystring = {
+              url: { value: encodeURIComponent(src) },
+              w: { value: w.value },
+              q: { value: q.value }
+            };
+            var accept = request.headers.accept ? request.headers.accept.value : "";
+            if (accept.indexOf("image/webp") !== -1) {
+              request.headers.accept = { value: "image/webp" };
+            } else {
+              delete request.headers.accept;
             }
             return request;
           }
@@ -384,14 +468,17 @@ Resources:
           ViewerProtocolPolicy: redirect-to-https
           # Read-only on purpose. The site has no forms, server actions,
           # or API routes, so a request that writes has no business
-          # reaching the app; CloudFront answers it with a 403. A route
-          # that takes POST needs its own behavior, and a client that
-          # sends the SHA-256 of its body in x-amz-content-sha256: the
-          # signed origin request (LambdaOriginAccessControl) requires it.
+          # reaching the app; CloudFront answers it with a 403. OPTIONS
+          # is out too: the app answers it with a 405 and no CORS
+          # headers, CloudFront never caches it, and so each one was a
+          # Lambda run that said no. A route that takes POST or serves
+          # other origins needs its own behavior, and for POST a client
+          # that sends the SHA-256 of its body in x-amz-content-sha256:
+          # the signed origin request (LambdaOriginAccessControl)
+          # requires it.
           AllowedMethods:
             - GET
             - HEAD
-            - OPTIONS
           CachedMethods:
             - GET
             - HEAD
@@ -472,7 +559,6 @@ Resources:
             AllowedMethods:
               - GET
               - HEAD
-              - OPTIONS
             CachedMethods:
               - GET
               - HEAD
@@ -485,7 +571,7 @@ Resources:
                 - 67f7725c-6f97-4210-82d7-5512b31e9d03
             FunctionAssociations:
               - EventType: viewer-request
-                FunctionARN: !GetAtt OriginLockFunction.FunctionMetadata.FunctionARN
+                FunctionARN: !GetAtt ImageRequestFunction.FunctionMetadata.FunctionARN
             Compress: true
           - PathPattern: "/_next/static/*"
             TargetOriginId: S3Origin
