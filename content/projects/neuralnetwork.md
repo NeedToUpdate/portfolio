@@ -6,6 +6,6 @@ thumbnail: "/images/nn.webp"
 brightImage: true
 techs: ["javascript"]
 url: "https://needtoupdate.github.io/neuralnetworktests/"
-order: 12
+order: 13
 legacySlug: "neural-network-library"
 ---
