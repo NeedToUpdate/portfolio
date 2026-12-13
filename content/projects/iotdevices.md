@@ -5,5 +5,5 @@ description: "An automated apartment using ESP32s."
 thumbnail: "/images/automated.webp"
 techs: ["arduino", "vuejs", "python"]
 url: "/legacy/automated-apartment"
-order: 9
+order: 10
 ---
