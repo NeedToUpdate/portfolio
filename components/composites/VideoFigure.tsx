@@ -12,6 +12,9 @@ interface VideoFigureProps {
   /** Repeats once started, the way a GIF would. Never autoplays, and
    *  plays once for readers who ask for reduced motion. */
   loop?: boolean;
+  /** Plays the clip's audio. Clips are muted unless this is set, so
+   *  only narrated videos make sound, and only after the reader starts them. */
+  sound?: boolean;
   /** Narrows the figure on desktop, as a Tailwind class. */
   widthClass?: string;
 }
@@ -32,6 +35,7 @@ export default function VideoFigure({
   label,
   caption,
   loop = false,
+  sound = false,
   widthClass = "",
 }: VideoFigureProps) {
   const reducedMotion = useReducedMotion();
@@ -42,7 +46,7 @@ export default function VideoFigure({
         aria-label={label}
         poster={poster}
         controls
-        muted
+        muted={!sound}
         playsInline
         loop={loop && !reducedMotion}
         preload="metadata"
