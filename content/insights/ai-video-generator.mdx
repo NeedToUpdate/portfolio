@@ -1,0 +1,92 @@
+---
+title: "Fighting slop with slop: an automated science video channel"
+seoTitle: "An automated AI video pipeline with real sources"
+description: "How I built a pipeline that turned topic ideas into sourced science videos and posted them to TikTok, with two human approvals and no manual uploads."
+previewImage: "/images/ai-video-generator-dashboard.webp"
+date: "2026-03-06"
+tags: ["ai", "automation", "video"]
+related: ["/insights/groundnet", "/insights/human-review"]
+---
+
+Social feeds are full of AI slop: confident videos that make things up. A lot of it pushes misinformation and science denial. I figured I could fight slop with slop. If AI can produce a stream of wrong videos, it can produce a stream of correct ones, with the sources on screen.
+
+So I built a pipeline that turned a topic into a finished, sourced video and posted it to TikTok. It ran the [Art Explains](https://www.tiktok.com/@artexplain) channel from January to March 2026 and published 109 videos.
+
+<MediaRow
+  src="/images/ai-video-generator-collage.webp"
+  alt="Six frames from published Art Explains videos: an erupting volcano, a pyramid under the headline Pyramids equals power plants, a NASA page with a highlighted quote about Europa, early humans around a fire under a dim sun, a Cochrane review with a highlighted finding, and an animated ladder of crossed-out steps"
+  side="none"
+  caption="Frames from published videos. AI clips and images carry the story. Real source pages, with the quoted line highlighted, carry the evidence."
+/>
+
+## Why I built my own
+
+Off-the-shelf video tools exist, and they all produce the same look: the same captions, the same stock footage, the same pacing. I wanted videos that did not look cookie-cutter, so I wrote the whole chain myself, down to the renderer.
+
+## How a video gets made
+
+<MediaRow
+  src="/images/ai-video-generator-pipeline.svg"
+  alt="Pipeline diagram. An idea becomes a screenplay, passes script approval, draws on five asset sources (voiceover, AI images, AI clips, stock photos, source screenshots), passes asset approval, then becomes a timeline, a Remotion render, and a scheduled TikTok post. Both approvals sit on the admin panel Art uses."
+  side="none"
+/>
+
+A topic goes in as one line: the claim, the hook, and whether the video is a debunk or an explainer. ChatGPT turns it into a structured screenplay with a hook, four to six beats, a call to action, and the sources behind each claim.
+
+After I approve the script, the pipeline gathers assets from five places: ElevenLabs narration, DALL-E images, short Grok Imagine clips, stock photos from image search, and a screenshot of every cited source. Code builds the timeline, Remotion renders the MP4, and the video is scheduled on TikTok.
+
+Every step ran without me. Playwright drove ChatGPT, Grok and TikTok Studio in a real browser, so I never typed a prompt or opened TikTok. My whole job was the admin panel: queue topics, let them run, approve the script, approve the assets. Finished videos landed on the channel on schedule.
+
+## Real sources, on screen
+
+<MediaRow
+  src="/images/ai-video-generator-source-quote.webp"
+  alt="A screenshot of an NIH page about the placebo effect, blurred except for one highlighted sentence defining the placebo effect"
+  side="right"
+  widthClass="md:w-72"
+  caption="A source screenshot as the pipeline captured it. The quote the script cited is highlighted; the rest of the page is blurred."
+/>
+
+The sourcing is the part I care about most. The screenplay prompt requires two or three reputable sources for the key claims, each with a quote copied word for word from the page.
+
+Playwright then opens each source, finds that exact quote, highlights it and blurs the rest of the page. The screenshot appears in the video while the narrator makes the claim. If the quote is not on the page, nothing gets highlighted, and I see it during asset review. A made-up citation cannot slip through quietly.
+
+The prompt also bans lines that could be clipped out of context. A debunk that opens with "fluoride can be harmful" becomes misinformation the moment someone trims the rest. Every video ends on a concrete answer.
+
+## The model writes, code assembles
+
+The first version asked the model to build the Remotion timeline as well. It was unreliable at frame math. Now the model only writes the screenplay. Code reads the real length of every voiceover and clip, sets the timing, removes captions that collide with video, and inserts the intro.
+
+## Two human gates
+
+AI drafts fast and makes mistakes with total confidence. Two approvals kept those mistakes off the channel. The script gate checked the claims and the tone. The asset gate caught bad images, wrong clips and missed quotes. Any single asset could be regenerated or blocked without rerunning the whole video.
+
+<MediaRow
+  src="/images/ai-video-generator-script-review.webp"
+  alt="The script review screen for a placebo video, showing the hook and scene narration in editable fields with Save Changes and Approve buttons"
+  side="none"
+  caption="The script gate. Every line of narration is editable before approval."
+/>
+
+<MediaRow
+  src="/images/ai-video-generator-asset-review.webp"
+  alt="The asset review screen showing voiceover players and AI images, each with Regen and Delete actions, and an Approve All button"
+  side="none"
+  caption="The asset gate. Each voiceover, image and clip can be regenerated on its own."
+/>
+
+## Results
+
+<MediaRow
+  src="/images/ai-video-generator-tiktok-studio.webp"
+  alt="TikTok Studio post list for the channel, 109 posts, sorted by views. The Toba volcano video leads with 25K views and 409 likes, followed by the pyramids power plants debunk at 2,314 views."
+  side="none"
+/>
+
+Most videos landed in the hundreds of views. A few broke out. The Toba supervolcano video reached 25,000 views and 409 likes, and the pyramids-as-power-plants debunk passed 2,300.
+
+## Why it stopped
+
+The pipeline worked because it cost almost nothing to run. Grok's free tier covered the video clips. Once Grok dropped video from its free tier, every video carried a real cost, and I stopped the channel.
+
+I may return to it one day. It was a fun project while it lasted.

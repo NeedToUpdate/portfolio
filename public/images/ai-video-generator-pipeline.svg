@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" role="img" aria-labelledby="title desc">
+  <title id="title">Automated short-form video pipeline</title>
+  <desc id="desc">A topic idea becomes a screenplay with sources, passes a script approval gate, then draws on five asset sources: voiceover, AI images, AI clips, stock photos, and highlighted source screenshots. An asset approval gate follows. Code builds the timeline, Remotion renders the video, and a scheduled post lands on TikTok. Both gates sit on the admin panel Art uses to run every step. A window glyph marks each step Playwright drove in a real browser.</desc>
+
+  <defs>
+    <marker id="chev" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#deba6c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <symbol id="browser" viewBox="0 0 26 18">
+      <rect x="1" y="1" width="24" height="16" rx="3" fill="none" stroke="#60cdd8" stroke-width="1.6"/>
+      <path d="M1 6 H25" stroke="#60cdd8" stroke-width="1.6"/>
+      <circle cx="4.5" cy="3.6" r="0.9" fill="#60cdd8"/>
+      <circle cx="7.5" cy="3.6" r="0.9" fill="#60cdd8"/>
+      <circle cx="10.5" cy="3.6" r="0.9" fill="#60cdd8"/>
+    </symbol>
+    <style>
+      .stage { fill: #121723; stroke: #3a4358; stroke-width: 2; }
+      .gold { fill: #171b26; stroke: #deba6c; stroke-width: 2.25; }
+      .cyan { fill: #101a23; stroke: #60cdd8; stroke-width: 2.25; }
+      .head { fill: #ebedf3; font: 700 18px Arial, sans-serif; }
+      .label { fill: #ebedf3; font: 700 16px Arial, sans-serif; }
+      .row { fill: #ebedf3; font: 700 15px Arial, sans-serif; }
+      .small { fill: #aab1c0; font: 13px Arial, sans-serif; }
+      .tiny { fill: #aab1c0; font: 12px Arial, sans-serif; }
+      .line { stroke: #deba6c; stroke-width: 2.25; fill: none; marker-end: url(#chev); }
+      .person { stroke: #ebedf3; stroke-width: 3.5; fill: none; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="620" rx="16" fill="#151924"/>
+  <rect x="10" y="10" width="1260" height="600" rx="16" fill="#151924" stroke="#2a303f"/>
+
+  <text x="44" y="58" fill="#ebedf3" font-family="Arial, sans-serif" font-size="27" font-weight="700">From topic to TikTok</text>
+  <text x="44" y="88" fill="#aab1c0" font-family="Arial, sans-serif" font-size="15">Five asset sources, two human approvals, one render. The window glyph marks steps Playwright drove in a real browser.</text>
+
+  <!-- Idea -->
+  <rect class="stage" x="44" y="235" width="130" height="130" rx="12"/>
+  <text class="label" x="109" y="295" text-anchor="middle">Idea</text>
+  <text class="small" x="109" y="319" text-anchor="middle">Topic backlog</text>
+  <path class="line" d="M180 300 H198"/>
+
+  <!-- Screenplay -->
+  <rect class="stage" x="204" y="235" width="140" height="130" rx="12"/>
+  <text class="label" x="274" y="287" text-anchor="middle">Screenplay</text>
+  <text class="small" x="274" y="311" text-anchor="middle">Script + sources</text>
+  <use href="#browser" x="261" y="327" width="26" height="18"/>
+  <path class="line" d="M350 300 H368"/>
+
+  <!-- Gate 1 -->
+  <rect class="cyan" x="374" y="130" width="46" height="390" rx="10"/>
+  <text class="label" transform="rotate(-90 397 300)" x="397" y="305" text-anchor="middle">Script approval</text>
+  <path class="line" d="M426 300 H444"/>
+
+  <!-- Asset sources (hero) -->
+  <rect class="gold" x="450" y="130" width="250" height="330" rx="16"/>
+  <text class="head" x="575" y="160" text-anchor="middle">Assets</text>
+
+  <rect class="stage" x="466" y="176" width="218" height="48" rx="10"/>
+  <text class="row" x="575" y="196" text-anchor="middle">Voiceover</text>
+  <text class="tiny" x="575" y="214" text-anchor="middle">ElevenLabs</text>
+
+  <rect class="stage" x="466" y="231" width="218" height="48" rx="10"/>
+  <text class="row" x="565" y="251" text-anchor="middle">AI images</text>
+  <text class="tiny" x="565" y="269" text-anchor="middle">DALL-E in ChatGPT</text>
+  <use href="#browser" x="648" y="246" width="26" height="18"/>
+
+  <rect class="stage" x="466" y="286" width="218" height="48" rx="10"/>
+  <text class="row" x="565" y="306" text-anchor="middle">AI clips</text>
+  <text class="tiny" x="565" y="324" text-anchor="middle">Grok Imagine</text>
+  <use href="#browser" x="648" y="301" width="26" height="18"/>
+
+  <rect class="stage" x="466" y="341" width="218" height="48" rx="10"/>
+  <text class="row" x="575" y="361" text-anchor="middle">Stock photos</text>
+  <text class="tiny" x="575" y="379" text-anchor="middle">Image search</text>
+
+  <rect class="stage" x="466" y="396" width="218" height="48" rx="10"/>
+  <text class="row" x="565" y="416" text-anchor="middle">Source screenshots</text>
+  <text class="tiny" x="565" y="434" text-anchor="middle">Quote highlighted</text>
+  <use href="#browser" x="648" y="411" width="26" height="18"/>
+
+  <path class="line" d="M706 300 H724"/>
+
+  <!-- Gate 2 -->
+  <rect class="cyan" x="730" y="130" width="46" height="390" rx="10"/>
+  <text class="label" transform="rotate(-90 753 300)" x="753" y="305" text-anchor="middle">Asset approval</text>
+  <path class="line" d="M782 300 H800"/>
+
+  <!-- Composition -->
+  <rect class="stage" x="806" y="235" width="130" height="130" rx="12"/>
+  <text class="label" x="871" y="295" text-anchor="middle">Timeline</text>
+  <text class="small" x="871" y="319" text-anchor="middle">Built in code</text>
+  <path class="line" d="M942 300 H960"/>
+
+  <!-- Remotion -->
+  <rect class="stage" x="966" y="235" width="120" height="130" rx="12"/>
+  <text class="label" x="1026" y="295" text-anchor="middle">Remotion</text>
+  <text class="small" x="1026" y="319" text-anchor="middle">Render MP4</text>
+  <path class="line" d="M1092 300 H1110"/>
+
+  <!-- TikTok -->
+  <rect class="gold" x="1116" y="235" width="120" height="130" rx="12"/>
+  <text class="label" x="1176" y="287" text-anchor="middle">TikTok</text>
+  <text class="small" x="1176" y="311" text-anchor="middle">Scheduled post</text>
+  <use href="#browser" x="1163" y="327" width="26" height="18"/>
+
+  <!-- Admin panel joining both gates -->
+  <rect class="cyan" x="204" y="520" width="1032" height="48" rx="10"/>
+  <text class="label" x="720" y="550" text-anchor="middle">Admin panel</text>
+
+  <!-- Art -->
+  <circle class="person" cx="120" cy="512" r="16"/>
+  <path class="person" d="M88 566 C88 530 152 530 152 566"/>
+  <text class="label" x="120" y="592" text-anchor="middle">Art</text>
+  <path class="line" d="M164 544 H196"/>
+</svg>
