@@ -5,5 +5,5 @@ description: "A cloud invoice PDF generator."
 thumbnail: "/images/invoice.webp"
 techs: ["nextjs", "tailwind", "mongodb"]
 url: "/legacy/invoice-app"
-order: 15
+order: 17
 ---

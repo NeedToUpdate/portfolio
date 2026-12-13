@@ -1,0 +1,59 @@
+---
+title: "AlarmPlant: a desk plant that guards my seat"
+seoTitle: "An ESP32 desk plant that texts me when someone moves it"
+description: "My office went from hotelling to assigned desks, and people kept sitting at mine anyway. So I built a plant that texts me when it moves."
+previewImage: "/images/alarmplant-alarm.webp"
+date: "2024-05-09"
+tags: ["hardware", "esp32", "automation"]
+related: ["/insights/k3s-homelab", "/insights/ai-video-generator"]
+---
+
+Have you ever worked in a place that went from hotelling to assigned desks? Being the keen employee, you got there early and got a great spot. Then, when you're not there, others just sit there anyway. They move your stuff around and mess with your 3D-printed decorations. Everyone's had this experience.
+
+So I thought I'd do something fun, while also decorating my desk with some greenery. Being me, the greenery is also secretly an automation. I wanted to spook the friend who kept sitting at my desk, pretending I was still watching even though I was at a client office. So I got this plant.
+
+<VideoFigure
+  src="/images/alarmplant-demo.webm"
+  label="A hand nudges a potted succulent. Red and blue lights flash inside the pot, and the phone beside it shows a text: Alert: Plant movement detected."
+  caption="Someone moves the pot. It gives me a moment to disarm it, then flashes and texts me."
+  widthClass="md:w-64 md:mx-auto"
+/>
+
+## From breadboard to pot
+
+<MediaRow
+  src="/images/alarmplant-progress.webp"
+  alt="Four build photos: breadboards wired to an ESP32 board and two sensor modules, a close-up of a glass tilt switch with a metal ball inside, the underside of a hand-soldered perfboard, and the finished parts: the ESP32 on perfboard, a ring of LEDs on a cardboard disc, a charging board and a battery holder"
+  side="none"
+  caption="The breadboard prototype, a tilt switch under test, the hand-wired board, and the parts that go into the pot."
+/>
+
+The prototype started on breadboards. Each sensor is a tilt switch: a metal ball in a glass tube that opens a circuit when the pot moves, which makes it more sensitive. The final build is a hand-soldered board and a cardboard disc for the LEDs and buttons, which sits inside the pot under the plants. A battery powers all of it.
+
+## Asleep until the pot moves
+
+A battery cannot keep Wi-Fi running all day, so the plant spends most of its time in deep sleep. Either tilt switch wakes it, and the bump that woke it counts as a trigger. The plant saves its state to flash, so it still knows it was armed when it wakes. Wi-Fi comes on only to send an alert, then shuts off.
+
+## Two buttons, no screen
+
+One button opens a menu. The other counts clicks, and each count is a different command: arm the alarm, switch to silent mode or start Wi-Fi setup. The LEDs blink back the count, so I know what I picked.
+
+## Wi-Fi setup
+
+<MediaRow
+  src="/images/alarmplant-setup-page.webp"
+  alt="A phone-sized web page titled AlarmPlant Wi-Fi Setup, with fields for the network name and password, a green Submit button, and an illustrated succulent in a pot"
+  side="right"
+  widthClass="md:w-56"
+  caption="The setup page, served by the plant itself."
+/>
+
+To join a new network, the plant becomes its own Wi-Fi hotspot and serves a setup page from the chip. I enter the network name and password, and it saves them for the next alert.
+
+## From a bump to a text
+
+When an armed pot moves, it waits a moment in case I'm the one moving it. Then it connects to Wi-Fi and sends the alert over HTTPS to AWS. A small Lambda function checks the key and sends the text through Amazon SNS. The endpoint is rate-limited, so a stuck sensor cannot run up an SMS bill.
+
+## Silent mode
+
+The demo shows the lights, but the plant also has a silent mode. Nothing flashes, and the only sign is the text on my phone. That way I can ping my coworker on Teams: "hey, I see you at my desk 👀 what are you doing there, huh?"
