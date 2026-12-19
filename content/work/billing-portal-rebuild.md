@@ -11,10 +11,11 @@ keywords:
     "in-house engineering",
   ]
 impact: "Rebuilt a per-login licensed billing portal in-house in three months. Platform cost fell more than 90%."
-priority: 1
+priority: 4
 category: payments
 role: "Led engineering, architecture, and delivery"
 previewImage: "/images/billing-portal-rebuild.svg"
+related: ["/work/self-service-platform-consolidation"]
 previewImageAlt: "A customer uses a containerized Next.js portal on Azure App Service with billing and service sections. A thin owned integration layer connects it to the unchanged legacy CRM and billing system. A dashed boundary marks end-to-end tracing flowing into App Insights."
 context:
   - term: "Client"

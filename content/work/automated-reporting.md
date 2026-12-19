@@ -4,7 +4,7 @@ date: "2025-03-01"
 techs: ["aws", "python", "redshift", "serverless", "glue"]
 keywords: ["automated reporting", "financial reporting", "IFRS 17 reporting", "reporting pipeline", "month-end close automation"]
 impact: "Built an automated reporting pipeline that reduced month-close IFRS 17 reporting from a manual month-long process to an auditable run under 15 minutes."
-priority: 4
+priority: 7
 category: reporting
 role: "Led planning, architecture, delivery, and handoff"
 previewImage: "/images/automated-financial-reporting.svg"
