@@ -7,6 +7,7 @@ import BrainRouterDemo from "@/components/composites/BrainRouterDemo";
 import HomelabDiagram from "@/components/composites/HomelabDiagram";
 import ShapeMorphButtons from "@/components/composites/ShapeMorphButtons";
 import AIWorkflowTimeline from "@/components/composites/AIWorkflowTimeline";
+import ExhibitImage from "@/components/ui/ExhibitImage";
 
 describe("RequestPathExplorer", () => {
   it("starts on the page path through Lambda", () => {
@@ -122,5 +123,20 @@ describe("AIWorkflowTimeline", () => {
     render(<AIWorkflowTimeline />);
     fireEvent.click(screen.getByTestId("stage-sources"));
     expect(screen.getByTestId("stage-detail")).toHaveTextContent(/do the research/i);
+  });
+});
+
+describe("ExhibitImage", () => {
+  it("shows the diagram while it loads", () => {
+    render(<ExhibitImage src="/images/x.svg" alt="A portal talks to a legacy CRM." icon="systems" />);
+    expect(screen.getByRole("img", { name: "A portal talks to a legacy CRM." })).toBeInTheDocument();
+  });
+
+  it("replaces a failed diagram with its description as copy", () => {
+    render(<ExhibitImage src="/images/missing.svg" alt="A portal talks to a legacy CRM." icon="systems" />);
+    fireEvent.error(screen.getByRole("img"));
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(screen.getByText("Diagram unavailable")).toBeInTheDocument();
+    expect(screen.getByText("A portal talks to a legacy CRM.")).toBeInTheDocument();
   });
 });

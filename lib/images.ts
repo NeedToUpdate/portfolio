@@ -1,6 +1,8 @@
 import path from "path";
 import { contentHash, hashedName } from "./fingerprint.mjs";
 
+// Images are immutable at runtime in production; in dev the hash is
+// re-read every call, so a redrawn image shows without a restart.
 const hashCache = new Map<string, string>();
 
 /**
@@ -17,6 +19,6 @@ export function fingerprintedPath(publicPath: string): string {
 
   const rel = publicPath.replace(/^\//, "");
   const hashed = `/${hashedName(rel, contentHash(path.join(process.cwd(), "public", rel)))}`;
-  hashCache.set(publicPath, hashed);
+  if (process.env.NODE_ENV === "production") hashCache.set(publicPath, hashed);
   return hashed;
 }

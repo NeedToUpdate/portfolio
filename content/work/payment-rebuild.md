@@ -4,7 +4,7 @@ date: "2024-09-01"
 techs: ["aws", "python", "serverless", "legacy"]
 keywords: ["payment rebuild", "payment integration", "payment processing", "claims payment workflow", "legacy system modernization"]
 impact: "Rebuilt a high-risk claims payment workflow that had been failing monthly and costing millions in outage impact."
-priority: 5
+priority: 8
 category: payments
 role: "Led architecture, controls, and delivery"
 previewImage: "/images/enterprise-payment-integration.svg"

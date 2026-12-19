@@ -4,7 +4,7 @@ date: "2023-12-01"
 techs: ["aws", "typescript", "python", "serverless"]
 keywords: ["billing system", "payment processing", "self-service billing", "insurance billing"]
 impact: "Delivered a self-service billing update flow for a 50k-member insurance program in three weeks, moving routine card changes out of the call center."
-priority: 7
+priority: 10
 category: payments
 role: "Led delivery under a three-week deadline"
 previewImage: "/images/billing-payment-processing.svg"

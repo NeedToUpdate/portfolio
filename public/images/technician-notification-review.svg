@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" role="img" aria-labelledby="title desc">
+  <title id="title">Late technician notifications end state</title>
+  <desc id="desc">The existing path runs from the field service system through the legacy integration and the legacy CRM to the email system. A new notification service sits on that path, between the field service system and the legacy integration, and passes every update through. The legacy call to the email system is disabled. The new service holds each on route message for 60 seconds, checks the job again, and sends the message to the email system itself.</desc>
+
+  <defs>
+    <marker id="chev" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#deba6c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#121723"/>
+      <path d="M0 0 V8" stroke="#2a3145" stroke-width="2"/>
+    </pattern>
+    <style>
+      .stage { fill: #121723; stroke: #3a4358; stroke-width: 2; }
+      .hatch { fill: url(#hatch); stroke: #3a4358; stroke-width: 2; }
+      .gold { fill: #171b26; stroke: #deba6c; stroke-width: 2.25; }
+      .head { fill: #ebedf3; font: 700 18px Arial, sans-serif; }
+      .label { fill: #ebedf3; font: 700 16px Arial, sans-serif; }
+      .small { fill: #aab1c0; font: 13px Arial, sans-serif; }
+      .line { stroke: #deba6c; stroke-width: 2.25; fill: none; marker-end: url(#chev); }
+      .person { stroke: #ebedf3; stroke-width: 3.5; fill: none; stroke-linecap: round; }
+      .trace { stroke: #687085; stroke-width: 1.8; fill: none; stroke-dasharray: 7 7; }
+      .cut { stroke: #e5484d; stroke-width: 2.75; fill: none; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="620" rx="16" fill="#151924"/>
+  <rect x="10" y="10" width="1260" height="600" rx="16" fill="#151924" stroke="#2a303f"/>
+
+  <text x="54" y="58" fill="#ebedf3" font-family="Arial, sans-serif" font-size="27" font-weight="700">Late technician notifications</text>
+  <text x="54" y="88" fill="#aab1c0" font-family="Arial, sans-serif" font-size="15">The new service sits on the existing path, passes every update through, and sends the customer message itself.</text>
+
+  <rect class="stage" x="62" y="222" width="150" height="120" rx="12"/>
+  <text class="label" x="137" y="278" text-anchor="middle">Field service</text>
+  <text class="small" x="137" y="302" text-anchor="middle">Job status update</text>
+  <path class="line" d="M220 282 H254"/>
+
+  <path class="gold" d="M280 130 H488 Q504 130 504 146 V364 Q504 380 520 380 H922 Q938 380 938 396 V554 Q938 570 922 570 H280 Q264 570 264 554 V146 Q264 130 280 130 Z"/>
+  <text class="head" x="384" y="172" text-anchor="middle">Notification service</text>
+  <text class="small" x="384" y="196" text-anchor="middle">New, on the Azure target platform</text>
+
+  <rect class="stage" x="284" y="222" width="200" height="120" rx="12"/>
+  <text class="label" x="384" y="278" text-anchor="middle">Pass update through</text>
+  <text class="small" x="384" y="302" text-anchor="middle">Immediately, unchanged</text>
+
+  <rect class="stage" x="284" y="415" width="211" height="120" rx="12"/>
+  <text class="label" x="389" y="471" text-anchor="middle">“On route” message</text>
+  <text class="small" x="389" y="495" text-anchor="middle">Held, not sent</text>
+  <rect class="stage" x="495" y="415" width="212" height="120" rx="12"/>
+  <text class="label" x="601" y="471" text-anchor="middle">Wait 60 seconds</text>
+  <text class="small" x="601" y="495" text-anchor="middle">Grace period</text>
+  <rect class="stage" x="707" y="415" width="211" height="120" rx="12"/>
+  <text class="label" x="812" y="461" text-anchor="middle">Check job again</text>
+  <text class="small" x="812" y="485" text-anchor="middle">Still “on route”: send</text>
+  <text class="small" x="812" y="505" text-anchor="middle">Otherwise: discard</text>
+
+  <text class="small" x="747" y="204" text-anchor="middle">Existing path, left in place</text>
+  <path class="line" d="M512 282 H546"/>
+  <rect class="hatch" x="556" y="222" width="190" height="120" rx="12"/>
+  <text class="label" x="651" y="278" text-anchor="middle">Legacy integration</text>
+  <text class="small" x="651" y="302" text-anchor="middle">Workflow unchanged</text>
+  <path class="line" d="M754 282 H788"/>
+  <rect class="hatch" x="798" y="222" width="140" height="120" rx="12"/>
+  <text class="label" x="868" y="278" text-anchor="middle">Legacy CRM</text>
+  <text class="small" x="868" y="302" text-anchor="middle">Unchanged</text>
+
+  <path class="trace" d="M946 282 H994"/>
+  <path class="cut" d="M963 275 L977 289 M977 275 L963 289"/>
+  <text class="small" x="970" y="262" text-anchor="middle">Disabled</text>
+
+  <path class="line" d="M946 475 H994"/>
+
+  <rect class="stage" x="1004" y="202" width="56" height="348" rx="10"/>
+  <text class="label" transform="rotate(-90 1032 376)" x="1032" y="381" text-anchor="middle">Email system</text>
+
+  <path class="line" d="M1068 376 H1104"/>
+  <circle class="person" cx="1166" cy="348" r="24"/>
+  <path class="person" d="M1118 426 C1118 370 1214 370 1214 426"/>
+  <text class="label" x="1166" y="468" text-anchor="middle">Customer</text>
+</svg>

@@ -5,7 +5,7 @@ techs: ["azure", "azure-pipelines", "iac", "powershell"]
 keywords: ["SDLC", "deployment automation", "release management", "CI/CD pipeline", "DevOps"]
 impact: "Modernized the SDLC to cut deployment time from a week to four hours, bug to production."
 seoDescription: "How a 1M-customer web platform cut bug-to-production time from a week to four hours: build-once artifacts, staged promotion, and automated releases."
-priority: 2
+priority: 5
 category: infrastructure
 role: "Led release-process modernization"
 previewImage: "/images/sdlc-deployment-automation.svg"

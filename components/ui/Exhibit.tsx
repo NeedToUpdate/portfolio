@@ -1,3 +1,4 @@
+import ExhibitImage from "./ExhibitImage";
 import Icon, { IconName } from "./Icon";
 
 interface ExhibitProps {
@@ -34,9 +35,7 @@ export default function Exhibit({ src, alt, label, icon = "systems", caption }: 
   }
   return (
     <figure className="mt-10">
-      {/* Plain img: exhibit aspect ratios vary per diagram. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} className="w-full rounded-xl border border-line/60" />
+      <ExhibitImage src={src} alt={alt} icon={icon} />
       {caption && <figcaption className="mt-3 text-sm text-muted">{caption}</figcaption>}
     </figure>
   );
