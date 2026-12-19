@@ -11,7 +11,7 @@ keywords:
     "data governance",
   ]
 impact: "Built an AWS data warehouse that gave a major insurer control over its data landscape across 150+ daily extracts and 5 external companies."
-priority: 1
+priority: 4
 category: data
 role: "Spearheaded architecture and multi-year delivery"
 previewImage: "/images/data-warehouse-architecture.svg"

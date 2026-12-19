@@ -4,11 +4,11 @@ date: "2025-12-01"
 techs: ["azure", "typescript", "iac", "containers"]
 keywords: ["integration platform", "cloud integration platform", "cloud architecture", "infrastructure as code", "build vs buy"]
 impact: "Turned an expensive SaaS purchase into board approval for an eight-person in-house cloud integration platform build."
-priority: 3
+priority: 6
 category: infrastructure
 role: "Built the target architecture and board case"
 previewImage: "/images/unified-cloud-architecture.svg"
-related: ["/insights/k3s-homelab"]
+related: ["/insights/k3s-homelab", "/work/technician-notification-review"]
 previewImageAlt: "A reusable Azure delivery platform combines a shared communication layer and cloud-native compute with infrastructure as code, security, logging, monitoring, and compliance standards."
 context:
   - term: "Client"

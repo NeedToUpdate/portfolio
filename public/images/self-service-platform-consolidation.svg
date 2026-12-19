@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" role="img" aria-labelledby="title desc">
+  <title id="title">Self-service platform consolidation end state</title>
+  <desc id="desc">A customer reaches one Next.js customer portal through the web, an iOS app, or an Android app. Capacitor wraps the portal for both mobile apps. The portal holds service, billing, and booking sections, with one set of prompts shared across all of them.</desc>
+
+  <defs>
+    <marker id="chev" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#deba6c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .stage { fill: #121723; stroke: #3a4358; stroke-width: 2; }
+      .gold { fill: #171b26; stroke: #deba6c; stroke-width: 2.25; }
+      .cyan { fill: #101a23; stroke: #60cdd8; stroke-width: 2.25; }
+      .head { fill: #ebedf3; font: 700 18px Arial, sans-serif; }
+      .label { fill: #ebedf3; font: 700 16px Arial, sans-serif; }
+      .small { fill: #aab1c0; font: 13px Arial, sans-serif; }
+      .line { stroke: #deba6c; stroke-width: 2.25; fill: none; marker-end: url(#chev); }
+      .person { stroke: #ebedf3; stroke-width: 3.5; fill: none; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="620" rx="16" fill="#151924"/>
+  <rect x="10" y="10" width="1260" height="600" rx="16" fill="#151924" stroke="#2a303f"/>
+
+  <text x="54" y="58" fill="#ebedf3" font-family="Arial, sans-serif" font-size="27" font-weight="700">Self-service platform consolidation</text>
+  <text x="54" y="88" fill="#aab1c0" font-family="Arial, sans-serif" font-size="15">One Next.js portal serves the web, iOS, and Android. A feature built once reaches every channel.</text>
+
+  <circle class="person" cx="140" cy="322" r="24"/>
+  <path class="person" d="M92 400 C92 344 188 344 188 400"/>
+  <text class="label" x="140" y="442" text-anchor="middle">Customer</text>
+  <path class="line" d="M208 350 H258"/>
+
+  <rect class="stage" x="270" y="150" width="240" height="134" rx="12"/>
+  <text class="label" x="390" y="213" text-anchor="middle">Web</text>
+  <text class="small" x="390" y="237" text-anchor="middle">Any browser</text>
+  <rect class="stage" x="270" y="284" width="180" height="133" rx="12"/>
+  <text class="label" x="360" y="356" text-anchor="middle">iOS app</text>
+  <rect class="stage" x="270" y="417" width="180" height="133" rx="12"/>
+  <text class="label" x="360" y="489" text-anchor="middle">Android app</text>
+  <rect class="cyan" x="450" y="284" width="60" height="266" rx="10"/>
+  <text class="label" transform="rotate(-90 480 417)" x="480" y="422" text-anchor="middle">Capacitor</text>
+
+  <path class="line" d="M518 350 H568"/>
+
+  <rect class="gold" x="580" y="130" width="644" height="440" rx="16"/>
+  <text class="head" x="902" y="172" text-anchor="middle">Customer portal</text>
+  <text class="small" x="902" y="196" text-anchor="middle">One Next.js and TypeScript codebase</text>
+
+  <rect class="stage" x="610" y="236" width="195" height="160" rx="12"/>
+  <text class="label" x="707" y="311" text-anchor="middle">Service</text>
+  <text class="small" x="707" y="335" text-anchor="middle">Appointments</text>
+  <rect class="stage" x="805" y="236" width="194" height="160" rx="12"/>
+  <text class="label" x="902" y="311" text-anchor="middle">Billing</text>
+  <text class="small" x="902" y="335" text-anchor="middle">Bills and payments</text>
+  <rect class="stage" x="999" y="236" width="195" height="160" rx="12"/>
+  <text class="label" x="1096" y="311" text-anchor="middle">Guest booking</text>
+  <text class="small" x="1096" y="335" text-anchor="middle">No sign-in</text>
+
+  <rect class="cyan" x="610" y="426" width="584" height="110" rx="12"/>
+  <text class="label" x="902" y="476" text-anchor="middle">Shared prompts</text>
+  <text class="small" x="902" y="500" text-anchor="middle">Pre-authorized payments, account details, offers</text>
+</svg>

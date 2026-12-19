@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" role="img" aria-labelledby="title desc">
+  <title id="title">Customer offers on a retiring platform</title>
+  <desc id="desc">A customer reviews and claims an offer on the customer website. Two generic API calls, check eligibility and apply offer, pass through an adapter to the unchanged legacy routes. A dashed box marks the new offers engine, which will connect to the same adapter later.</desc>
+
+  <defs>
+    <marker id="chev" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#deba6c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#121723"/>
+      <path d="M0 0 V8" stroke="#2a3145" stroke-width="2"/>
+    </pattern>
+    <style>
+      .stage { fill: #121723; stroke: #3a4358; stroke-width: 2; }
+      .hatch { fill: url(#hatch); stroke: #3a4358; stroke-width: 2; }
+      .gold { fill: #171b26; stroke: #deba6c; stroke-width: 2.25; }
+      .cyan { fill: #101a23; stroke: #60cdd8; stroke-width: 2.25; }
+      .head { fill: #ebedf3; font: 700 18px Arial, sans-serif; }
+      .label { fill: #ebedf3; font: 700 16px Arial, sans-serif; }
+      .small { fill: #aab1c0; font: 13px Arial, sans-serif; }
+      .line { stroke: #deba6c; stroke-width: 2.25; fill: none; marker-end: url(#chev); }
+      .person { stroke: #ebedf3; stroke-width: 3.5; fill: none; stroke-linecap: round; }
+      .trace { stroke: #687085; stroke-width: 1.8; fill: none; stroke-dasharray: 7 7; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="620" rx="16" fill="#151924"/>
+  <rect x="10" y="10" width="1260" height="600" rx="16" fill="#151924" stroke="#2a303f"/>
+
+  <text x="54" y="58" fill="#ebedf3" font-family="Arial, sans-serif" font-size="27" font-weight="700">Customer offers on a retiring platform</text>
+  <text x="54" y="88" fill="#aab1c0" font-family="Arial, sans-serif" font-size="15">A generic offers API on the website, an adapter behind it, and the legacy routes left unchanged.</text>
+
+  <circle class="person" cx="130" cy="322" r="24"/>
+  <path class="person" d="M82 400 C82 344 178 344 178 400"/>
+  <text class="label" x="130" y="442" text-anchor="middle">Customer</text>
+  <path class="line" d="M198 350 H248"/>
+
+  <rect class="gold" x="262" y="130" width="290" height="440" rx="16"/>
+  <text class="head" x="407" y="172" text-anchor="middle">Customer website</text>
+  <text class="small" x="407" y="196" text-anchor="middle">Front end behind feature flags</text>
+
+  <rect class="stage" x="286" y="232" width="242" height="120" rx="12"/>
+  <text class="label" x="407" y="288" text-anchor="middle">Review offer</text>
+  <text class="small" x="407" y="312" text-anchor="middle">Prompted by a red dot</text>
+  <circle cx="508" cy="252" r="7" fill="#e5484d"/>
+
+  <rect class="stage" x="286" y="412" width="242" height="120" rx="12"/>
+  <text class="label" x="407" y="468" text-anchor="middle">Claim offer</text>
+  <text class="small" x="407" y="492" text-anchor="middle">Without leaving the account</text>
+
+  <path class="line" d="M560 292 H602"/>
+  <path class="line" d="M560 472 H602"/>
+
+  <text class="small" x="724" y="214" text-anchor="middle">Offers API</text>
+  <rect class="stage" x="614" y="232" width="220" height="120" rx="12"/>
+  <text class="label" x="724" y="288" text-anchor="middle">Check eligibility</text>
+  <text class="small" x="724" y="312" text-anchor="middle">Returns the current offer</text>
+  <rect class="stage" x="614" y="412" width="220" height="120" rx="12"/>
+  <text class="label" x="724" y="468" text-anchor="middle">Apply offer</text>
+  <text class="small" x="724" y="492" text-anchor="middle">Adds it to the account</text>
+
+  <path class="line" d="M842 292 H884"/>
+  <path class="line" d="M842 472 H884"/>
+
+  <rect class="cyan" x="896" y="212" width="56" height="340" rx="10"/>
+  <text class="label" transform="rotate(-90 924 382)" x="924" y="387" text-anchor="middle">Adapter</text>
+  <text class="small" x="924" y="576" text-anchor="middle">Translates both calls</text>
+
+  <path class="line" d="M960 292 H1002"/>
+  <rect class="hatch" x="1014" y="232" width="210" height="120" rx="12"/>
+  <text class="label" x="1119" y="288" text-anchor="middle">Legacy routes</text>
+  <text class="small" x="1119" y="312" text-anchor="middle">Unchanged, due to retire</text>
+
+  <path class="trace" d="M960 472 H1006"/>
+  <rect class="trace" x="1014" y="412" width="210" height="120" rx="12"/>
+  <text class="label" x="1119" y="468" text-anchor="middle">New offers engine</text>
+  <text class="small" x="1119" y="492" text-anchor="middle">Connects here later</text>
+</svg>
